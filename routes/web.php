@@ -18,33 +18,48 @@ Route::get('/', function () {
 });
 //lab
 Route::get('/home', function () {
-    $uid = Auth::id();
+    $uid = Auth::id();//TOPO use $uid to get user settings
+    if ($uid== null) {        
+        return redirect()->to('/');
+    }
+    return Inertia\Inertia::render('Home', []);
+})->middleware('auth');
+
+
+Route::get('/experiments', function () {
+    $uid = Auth::id();//TODO use $uid to get user settings
+    if ($uid== null) {        
+        return redirect()->to('/');
+    }
     $statuses = env('MIX_EXPERIMENT_STATUSES');
     $statuses = explode(",", $statuses);
     $statuses = array_map('trim', $statuses);
-    $userEnc = Setting::factory()->is_user_encrypted($uid);
-    return Inertia\Inertia::render('Home', [
+    return Inertia\Inertia::render('Experiments', [
         'statuses' => $statuses,
-        'encrypted' => !empty($userEnc),
-        'encrypted_example' => $userEnc
+      
 
     ]);
 })->middleware('auth');
 
-
-
+Route::get('/prints', function () {
+    $uid = Auth::id();//TODO use $uid to get user settings
+    if ($uid == null) {        
+        return redirect()->to('/');
+    }
+    return Inertia\Inertia::render('Prints', []);
+})->middleware('auth');
 
 
 Auth::routes();
-
+/*TODO delete
 Route::get('/setting', function () {
     $uid = Auth::id();
-    $userEnc = Setting::factory()->is_user_encrypted($uid);
+   // $userEnc = Setting::factory()->is_user_encrypted($uid);
     return Inertia\Inertia::render('Settings', [
-        'encrypted' => !empty($userEnc),
-        'encrypted_example' => $userEnc
+       // 'encrypted' => !empty($userEnc),
+       // 'encrypted_example' => $userEnc
     ]);
-})->middleware('auth');
+})->middleware('auth');*/
 
 
 

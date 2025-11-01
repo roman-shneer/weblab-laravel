@@ -6,7 +6,7 @@ use App\Models\Task;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
-use App\Libraries\mysqlAES\mysqlAES;
+//TODO delete use App\Libraries\mysqlAES\mysqlAES;
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Task>
  */
@@ -137,7 +137,7 @@ class TaskFactory extends Factory
             $task->save();
         }
     }
-
+/*
     private function mysql_aes_key($key)
     {
         $new_key = str_repeat(chr(0), 16);
@@ -146,7 +146,7 @@ class TaskFactory extends Factory
         }
         return $new_key;
     }
-    /*
+    
     public function aes_encrypt($val, $password)
     {
         $key = $this->mysql_aes_key($password);
@@ -179,7 +179,7 @@ class TaskFactory extends Factory
         $val = openssl_decrypt($val, 'aes-128-cbc', $key, OPENSSL_RAW_DATA, $iv);
         return rtrim($val, "..16");
     }
-*/
+
     private function encrypt($plaintext, $password)
     {
         #$iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
@@ -236,5 +236,5 @@ class TaskFactory extends Factory
             }
             $task->save();
         }
-    }
+    }*/
 }

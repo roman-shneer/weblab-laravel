@@ -1,0 +1,78 @@
+# Comments are provided throughout this file to help you get started.
+# If you need more help, visit the Docker Compose reference guide at
+# https://docs.docker.com/go/compose-spec-reference/
+
+# Here the instructions define your application as a service called "server".
+# This service is built from the Dockerfile in the current directory.
+# You can add other services your application may depend on here, such as a
+# database or a cache. For examples, see the Awesome Compose repository:
+# https://github.com/docker/awesome-compose
+
+
+services:
+  server:
+    container_name: webdata
+    build:
+      context: .
+    ports:
+      - 80:80
+    #  - 2222:22
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /var/www/html
+          ignore:
+            - node_modules/
+        - action: rebuild
+          path: package.json
+    depends_on:
+      - mysql  # Ensures MySQL starts before the PHP app
+    #depends_on:
+    #  - mysql
+    #depends_on:
+    #  mongodb:
+      #  condition: service_healthy
+    #command: "npm start"
+    
+
+  mysql:
+        image: mariadb:10.4
+        restart: always
+        container_name: weblab-node-mysql
+        environment:      
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: weblab
+          MYSQL_USER: testuser
+          MYSQL_PASSWORD: testpass    
+        ports:
+          - "3306:3306"      
+        volumes:        
+          - ./docker-files/weblab.sql:/docker-entrypoint-initdb.d/weblab.sql
+        attach: false
+  #mongodb:
+  #      image: mongo:latest
+  #      container_name: weblab-node-mongodb
+  #      ports:
+  #        - "27017:27017"
+  #      environment:
+  #        MONGO_INITDB_ROOT_USERNAME: root
+  #        MONGO_INITDB_ROOT_PASSWORD: root
+  #        MONGO_INITDB_DATABASE: weblab
+  #      restart: always
+  #      volumes:
+  #        - mongo_data:/data/db
+  #        - ./mongo/data/mycopedia.categories.json:/import_data/mycopedia.categories.json
+  #        - ./mongo/data/mycopedia.leads.json:/import_data/mycopedia.leads.json
+  #        - ./mongo/data/mycopedia.strains.json:/import_data/mycopedia.strains.json
+  #        - ./mongo/data/mycopedia.users.json:/import_data/mycopedia.users.json
+  #        - ./mongo/scripts/load-data.sh:/docker-entrypoint-initdb.d/load-data.sh                    
+     
+          
+volumes:
+  db_data:
+    driver: local
+  #mongo_data:
+
+  
+      

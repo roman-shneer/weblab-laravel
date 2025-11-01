@@ -1,0 +1,371 @@
+<script setup lang="ts">
+import NewForm from '../components/NewForm.vue';
+import SearchForm from '../components/SearchForm.vue';
+//import EncText from '../components/encText.vue';
+import Header from '../components/Header.vue';
+
+import axiosPro from '../libraries/axiosPro';
+import Helper from '../libraries/helper';
+import Enc from "../libraries/Enc";
+</script>
+<script lang="ts">
+
+export default {
+    props: {
+
+        statuses: Array,
+    
+    },
+    data() {
+       
+        return {
+            max_id: 0,
+            items: [] as Array<{ id: number;[key: string]: any }>,
+            subitems: [] as any,
+            searchFormAttributes: {
+                exp_number: '',
+                title: '',
+                date: '',
+                status: '1',
+                source: '',
+            },
+            message: '',
+            flashMessage: '',
+            showForm: false,
+            editItem: {},
+            showDescription:0,
+          
+        };
+    },
+    methods: {
+
+        renderStatus(status: number) {
+
+            if (typeof this.statuses != 'undefined' && typeof this.statuses[status] != 'undefined') {
+                return this.statuses[status];
+            } else {
+                return "unknow " + status;
+            }
+        },
+
+        setItems(items: any) {
+            this.items = items;
+        },
+
+        setMax(maxnum: number) {
+            this.max_id = maxnum;
+        },
+
+        closeForm() {
+            this.editItem = {};
+            this.subitems = [];
+            this.showForm = false;
+        },
+
+        saveForm(args: any) {
+            const params = Object.assign({}, args);           
+            axiosPro.post('/task', params, () => {
+                this.closeForm();
+                this.search();
+            });
+        },
+
+       
+
+        editItemForm(exp_number: number) {
+            axiosPro.get('/tasks', { exp_number: exp_number }, (response: any) => {
+                
+                this.editItem = response.data.items[0];
+                this.subitems = response.data.items;
+                this.showForm = true;
+
+
+            });
+        },
+
+        addNewForm() {
+          
+            this.editItem = {
+                exp_number: this.max_id,
+                title: '',
+                description: '',
+                datetime: Helper.date() + ' ' + Helper.time(),
+                source: 0,
+                status: 0
+            }
+            this.showForm = true
+        },
+
+        setDate(datetime: string) {
+            this.searchFormAttributes.date = Helper.date(datetime);
+        },
+
+        setStatus(status: string) {
+            this.searchFormAttributes.status = status;
+        },
+
+        setId(exp_number: string) {
+            this.searchFormAttributes.exp_number = exp_number;
+        },
+
+        setName(evt: any) {
+           
+            this.searchFormAttributes.title = evt.target.innerText;
+            
+        },
+
+        setSource(source: string) {
+            this.searchFormAttributes.source = source;
+        },
+
+        search() {
+            const args = this.searchFormAttributes;
+            if (args.exp_number == '' && args.title == '' && args.date == '' && args.status == '' && args.source == '') {
+                this.message = "Nothing to search";
+            } else {
+                this.message = "searching..."
+            }
+
+            const params = Object.assign({}, args);
+          
+            axiosPro.get('/tasks_grouped', params, (response: any) => {
+                this.max_id = response.data.max_id.toString();
+                this.message = "found " + response.data.items.length + " items";
+                this.items = response.data.items;
+            });
+        },
+
+        setFlashMessage(msg: string) {
+            this.flashMessage = msg;
+            setTimeout(() => {
+                this.flashMessage = '';
+            }, 5000)
+        },
+    
+        cutDescription(text: string) { 
+            if (text.length > 50) { 
+                text = text.substring(0, 50) + '...';
+            }
+            return text;
+        }
+
+    },
+
+    components: {
+      
+        Header,
+        NewForm,
+        SearchForm
+    },
+
+    mounted() {
+        this.search();
+    }
+}
+</script>
+<template>
+    <Header title="WebLab - Experiments"></Header>
+    <div v-if="flashMessage.length > 0" class="flashMessage">{{ flashMessage }}</div>
+    <div class="items-list">
+        <SearchForm :statuses="statuses" :searchFormAttributes="searchFormAttributes" @search="search" />
+        <NewForm :editItem="editItem" :subitems="subitems" :statuses="statuses" v-if="showForm" @closeForm="closeForm"
+            @search="search" @saveForm="saveForm" />
+        <br />
+        <div class="middle-box">
+            <div class="middle-btn-box">
+                <span class="message">{{ message }}</span>
+                <button @click="addNewForm" class="btn new_btn">New experiment (Next Exp. Id: {{ max_id }})</button>    
+            </div>
+
+            <div class="table-headers">
+                <div class="table-cell">#</div>
+                <div class="table-cell">Date</div>
+                <div class="table-cell">Title</div>
+                <div class="table-cell">Source</div>
+                <div class="table-cell">Status</div>
+                <div class="table-cell">&nbsp;</div>
+            </div>
+            <div class="table-rows">
+                <div v-for="item in items" class="table-row" v-bind:key="item.id" @click="showDescription=showDescription==item.exp_number?0:item.exp_number">
+                    <div class="table-content">
+                        <div class="table-cell" @click="setId(item.exp_number)">{{item.exp_number}}</div>
+                        <div class="table-cell"  @click="setDate(item.datetime)">{{Helper.renderTimeDate(item.datetime, 'date')}}</div>
+                        <div class="table-cell"  @click="setName">{{item.title}}</div>
+                        <div class="table-cell" @click="setSource(item.source)">{{item.source}}</div>
+                        <div class="table-cell"  @click="setStatus(item.status)">{{renderStatus(item.status)}}</div>
+                        <div class="table-cell align-right">
+                            <a href="javascript://" @click="(evt)=>{evt.stopPropagation();editItemForm(item.exp_number);}" class="clickable">
+                                <span class="material-symbols-outlined">settings</span>
+                                <span class="table-cell-amount">({{ item.amount }})</span>    
+                            </a>
+                        </div>
+                    </div>
+                    <div class="table-content-description" v-if="showDescription==item.exp_number">{{item.description}}</div>
+                </div>            
+            </div>           
+        </div>        
+    </div>
+</template>
+<style>
+body {
+    padding: 0;
+    margin: 0;
+    background-color: #f2f2f2;
+}
+
+.btn {
+    background: #4CAF50;
+    /* Green */
+    border: none;
+    color: white;
+    padding: 3px 15px;
+    border-radius: 5px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 4px 2px;
+    cursor: pointer;
+    box-shadow: 1px 1px 5px #888888;
+}
+</style>
+<style scoped>
+.table-headers{
+    margin-top: 60px;
+    border:solid black 1px;
+}
+.table-rows{
+    width:100%;   
+}
+.table-row{  
+    border: solid 1px gray;        
+    margin-bottom:3px;
+    background:white;
+
+}
+.table-cell{
+  
+   padding:5px;
+   display: inline-block;
+   vertical-align: top;
+   height: auto;
+    width:10%;
+}
+.table-cell:nth-child(1){
+   
+}
+.table-cell:nth-child(2){
+    width:20%;
+}
+.table-cell:nth-child(3){
+    width:20%;
+}
+.table-cell:nth-child(4){
+    width:30%;
+}
+.table-cell:nth-child(5){
+   
+}
+.table-cell:nth-child(6){
+    
+    vertical-align: top;
+    padding:2px;
+}
+.table-cell-amount{
+    vertical-align: top;
+}
+.table-content{
+    width:100%;
+  
+   
+}
+.table-content-description{
+    padding:5px;
+    border-top: dashed gray 1px;  
+    color:gray;  
+}
+
+.message{
+    float:left;
+    margin-left:15px;
+}
+.new_btn{
+    float:right;
+    margin-right:15px;
+}
+.flashMessage {
+    border: solid red 1px;
+    padding: 1em;
+    position: fixed;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    left: 50%;
+    background: brown;
+    color: white;
+    font-weight: bold;
+    border-radius: 1em;
+    box-shadow: 1px 1px 5px #888888;
+    z-index: 1;
+}
+
+.items-list {
+    margin-top: 30px;
+    position: absolute;
+    top:0;
+    width:100%;
+}
+.middle-box{
+    width:60vw;
+    margin:0 auto;
+}
+
+.clickable {
+    color: blue;
+}
+
+.align-right {
+    text-align: right;
+}
+.middle-btn-box{
+    height: 25px;
+}
+@media only screen and (max-width: 600px) {
+    .new_btn,.message{
+        margin:0;
+    }    
+    .middle-box{
+        width:100%;
+    }
+    #list-table {
+        font-size: 100%;
+        width: 100%;
+    }
+    .mobile-hide{
+        display: none;
+    }
+
+    .table-cell{
+        font-size: 12px;
+    }
+    .table-cell:nth-child(1){
+        width:10%;
+    }
+    .table-cell:nth-child(2){
+        width:25%;
+        
+    }
+    .table-cell:nth-child(3){
+        width:15%;
+    }
+    .table-cell:nth-child(4){
+        width:20%;
+    }
+    .table-cell:nth-child(5){        
+        width:15%;
+    }
+    .table-cell:nth-child(6){
+        width:15%;
+    }
+        
+}
+</style>

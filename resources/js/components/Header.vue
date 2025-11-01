@@ -1,7 +1,7 @@
 <script  lang="ts" setup>
 import { defineEmits } from "vue";
 import Navigator from '../components/Navigator.vue';
-const $emit = defineEmits(["setEncryptPass"]);
+
 
 const encryptIconClass = "material-symbols-outlined encrypted";
 const dataDecryptedOnClass = "green";
@@ -10,10 +10,17 @@ const dataDecryptedOffClass = "red";
 <template>    
     <header>
         <div class="header-container">
-            <span  v-bind:class="[encryptIconClass, (encryptionStatus==2) ? dataDecryptedOnClass : dataDecryptedOffClass]" v-if="encryptionStatus>0" @click="showPassForm=!showPassForm">encrypted</span>
-            <span class="material-symbols-outlined encrypted" v-if="encryptionStatus==0" @click="showPassForm=!showPassForm">encrypted_off</span>
-            <h1><a href="/home" >Web Lab</a></h1>  
-            <span class="material-symbols-outlined setting_link" @click="showNavigator=!showNavigator">settings</span>
+            <!--span  v-bind:class="[encryptIconClass, (encryptionStatus==2) ? dataDecryptedOnClass : dataDecryptedOffClass]" v-if="encryptionStatus>0" @click="showPassForm=!showPassForm">encrypted</span>
+            <span class="material-symbols-outlined encrypted" v-if="encryptionStatus==0" @click="showPassForm=!showPassForm">encrypted_off</span-->
+            <h1><a href="/home" >{{title}}</a></h1>  
+            <span class="header-right">
+                <a href="/experiments" class="reg_link">Experiments</a>&nbsp;|&nbsp;
+                <a href="/prints" class="reg_link" >Prints</a>&nbsp;|&nbsp;
+                <a href="#" class="reg_link" @click="axiosPro.logout">Logout</a>
+            </span>
+            
+
+            <!--span class="material-symbols-outlined setting_link" @click="showNavigator=!showNavigator">settings</span>
             <div v-if="showPassForm||encryptionStatus==1">
                 <div v-if="encryptionStatus==1">
                     Your data encrypted&nbsp;<br/>
@@ -26,7 +33,7 @@ const dataDecryptedOffClass = "red";
                     Your data already decrypted <button  @click="dropPass" class="reg_link">Lock</button>
                 </div>
                 <div v-if="encryptionStatus==0" class="left">Your data not encrypted <a href="/setting" class="reg_link">Encrypt data</a></div>
-            </div>
+            </div-->
         </div>        
     </header>
     <Navigator :encryptionStatus="encryptionStatus" v-if="showNavigator"></Navigator>
@@ -34,7 +41,7 @@ const dataDecryptedOffClass = "red";
 <script lang="ts">
 
 export default {
-    props: ['encrypt_pass','encryptionStatus'],
+    props: ['encrypt_pass','encryptionStatus','title'],
     data() {
         return {
             'showPassForm': false,
@@ -60,6 +67,11 @@ export default {
 };
 </script>
 <style scoped>
+.header-right{
+    float:right;
+    font-size:14px;
+    margin-top:10px;
+}
 .setting_link{
     float:right;
 }
@@ -98,7 +110,7 @@ header h1{
     margin-bottom:5px;
 }
 .reg_link{
-    color:lightblue;
+    color:white;
     text-decoration: underline;
 }
 .decrypt-btn{
@@ -112,6 +124,12 @@ header h1{
 @media only screen and (max-width: 600px) {   
     .header-container{
         width:100vw;
+    }
+    .header-right{
+        float:none;
+        display:flex;
+        margin-top:5px;
+        justify-content: space-around;
     }
 }
 </style>

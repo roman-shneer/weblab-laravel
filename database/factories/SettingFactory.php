@@ -29,7 +29,7 @@ class SettingFactory extends Factory
         ];
     }
     
-
+    /*TODO delete
     public function is_user_encrypted(int $uid):string{
         $userEncrypted=Setting::where('user_id' , $uid)->where('setting_key' , $this->settingKey)->first();       
         if($userEncrypted==null){
@@ -51,6 +51,6 @@ class SettingFactory extends Factory
                 'setting_value' => $value,
             ]);
         }
-    }
+    }*/
 
 }

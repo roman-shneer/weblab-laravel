@@ -9,6 +9,7 @@ export default defineConfig({
             input: [
                 'resources/sass/app.scss',
                 'resources/js/app.ts',
+                'resources/css/app.css'
             ],
             refresh: true,
         }),
@@ -27,4 +28,15 @@ export default defineConfig({
             ziggy: path.resolve('vendor/tightenco/ziggy/dist'),
         },
     },
+    server: {
+        cors: { origin: "*" },
+    },
+
+    /*
+    server: {
+        hmr: {
+            host: '0.0.0.0',
+        },
+
+    }*/
 });

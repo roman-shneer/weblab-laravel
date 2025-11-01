@@ -54,6 +54,11 @@ const $emit = defineEmits(["closeForm","renderTimeDate"]);
                             <button class="btn bred f-right" @click="deleteTask" v-if="state.id>0">Delete</button>
                         </td>                    
                     </tr>
+                     <tr>
+                        <td colspan="2">
+                            <button class="btn f-left" @click="createPrint"  v-if="state.id>0">Create Print</button>                         
+                        </td>                    
+                    </tr>
                 </tbody>
             </table>
             <ul class="subitems" v-if="subitems.length>0">
@@ -140,6 +145,12 @@ export default {
             delete args.time;            
             this.$emit('saveForm', args);
         },
+        createPrint(){
+            if(confirm("You will be redirected to Prints management")){
+                localStorage.setItem("createPrintFor",this.state.id);
+                axiosPro.go('/prints');
+            }
+        }
     },
     components: {
         SelectStatus,

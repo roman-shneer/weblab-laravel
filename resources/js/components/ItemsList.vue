@@ -73,6 +73,7 @@ import HelpProvider from './HelpProvider';
 export default {
     name:'ItemsList',
     data() {
+
         return {
             max_id: 0,
             items: [],
