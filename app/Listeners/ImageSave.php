@@ -14,9 +14,8 @@ class ImageSave
     /**
      * Create the event listener.
      */
-    public function __construct()
-    {
-        //
+    public function __construct(protected Images $Images)
+    {    
     }
 
     /**
@@ -25,10 +24,10 @@ class ImageSave
     public function handle(imageChanged $event): void
     {        
         if($event->fileName!=null && $event->imageContent!=null){
-            Images::saveData($event->fileName, $event->imageContent);  
+            $this->Images->saveData($event->fileName, $event->imageContent);  
         }
         if($event->imageToDelete!=null && $event->imageToDelete!=$event->fileName){
-            Images::delete($event->imageToDelete);
+            $this->Images->delete($event->imageToDelete);
         }      
     }
     

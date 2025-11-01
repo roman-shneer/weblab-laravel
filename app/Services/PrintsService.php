@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Services;
+use App\Models\Prints;
+final class PrintsService
+{
+    /**
+     * Create a new class instance.
+     */
+    public function __construct()
+    {
+        //
+    }
+
+    public function insert($uid,$args){
+        return Prints::create([            
+            'title' => $args['title'],
+            'description' => $args['description'] ?? '',
+            'date' => $args['date'],
+            'photo' => $args['photo'],
+            'parents' => $args['parents'],
+            'user_id' => $uid,
+            'task_id'=>$args['task_id']
+        ]);
+    }
+
+    public function update($uid, $args){
+        $task = Prints::where('id',$args['id'])->where('user_id', $uid)->first();            
+        $task->title = $args['title'] ?? '';
+        $task->description = $args['description'] ?? '';
+        $task->date = $args['date'];
+        $task->photo = $args['photo'];
+        $task->parents = $args['parents'];          
+        $task->task_id=$args['task_id'];
+        $task->save();
+    }
+    
+    public function delete(int $uid, int $id)
+    {
+      
+        $task = Prints::where('id', $id)->where('user_id', $uid)->first();
+        if ($task) {
+            $task->delete();
+        }
+    }
+
+    public function getUserPrints(int $uid)
+    {
+        $items = Prints::select(
+            'id', 'title', 'description', 'date', 'photo', 'parents', 'user_id','date'
+        )
+            ->where('user_id', $uid)
+            ->orderBy('id', 'desc')
+            ->get();
+
+        return $items;
+    }
+
+    public function getUserPrint(int $uid, int $id)
+    {
+        $item = Prints::select(
+            'id', 'title', 'description', 'date', 'photo', 'parents', 'user_id','date','task_id'
+        )
+            ->where('user_id', $uid)
+            ->where('id',$id)            
+            ->first();
+
+        return $item;
+    }
+}

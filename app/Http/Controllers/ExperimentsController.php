@@ -3,21 +3,24 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Task;
-
+use App\Services\ExperimentsService;
 class ExperimentsController extends Controller
 {    
+    public function __construct(
+        protected ExperimentsService $ExperimentsService
+    ) {}
+
     public function getAll(Request $request){      
         $uid = $this->uid();        
         return json_encode([
-            "items" => Task::factory()->get_tasks_grouped($uid, $request->all()),
-            "max_id" => Task::factory()->next_exp_number($uid),
+            "items" => $this->ExperimentsService->getTasksGrouped($uid, $request->all()),
+            "max_id" => $this->ExperimentsService->nextExpNumber($uid),
         ]);
     }
 
     public function getOne(Request $request, $id){
-        $uid = $this->uid();                 
-        $task = Task::where('id', $id)->where('user_id', $uid)->first();   
+        $uid = $this->uid();    
+        $task = $this->ExperimentsService->getTask($uid, $id);        
         return json_encode(['task'=>$task]);
     }
 
@@ -25,15 +28,20 @@ class ExperimentsController extends Controller
         $uid = $this->uid();        
         $exp_number = $request->input('exp_number');
         return json_encode([
-            "items" => Task::factory()->get_tasks($uid, $exp_number),
+            "items" => $this->ExperimentsService->getExpNumberTasks($uid, $exp_number)
         ]);
     }
 
     public function save(Request $request){
         $uid = $this->uid();
         $all = $request->all();
-        Task::factory()->save($uid, $all);
 
+        if($all['id']>0){
+            $this->ExperimentsService->update($uid, $all);
+        }else{          
+            $this->ExperimentsService->insert($uid, $all);
+        }
+        
         return json_encode([
             'result' => 'ok',
         ]);
@@ -41,11 +49,8 @@ class ExperimentsController extends Controller
 
     public function delete(Request $request){
         $uid = $this->uid();
-        $id = $request->input('id');
-        $task = Task::where('id', $id)->where('user_id', $uid)->first();
-        if ($task) {
-            $task->delete();
-        }
+        $id = $request->input('id');        
+        $task = $this->ExperimentsService->delete($uid, $id);
         return json_encode(['result' => 'ok']);
     }
 
