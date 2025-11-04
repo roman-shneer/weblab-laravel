@@ -3,6 +3,7 @@ import Header from '../components/Header.vue';
 import itemsList from '../components/Prints/itemsList.vue';
 import editForm from '../components/Prints/editForm.vue';
 import axiosPro from '../libraries/axiosPro';
+import {divId} from '../libraries/lines';
 </script>
 <template>
    <Header title="WebLab - Prints"></Header>
@@ -11,7 +12,7 @@ import axiosPro from '../libraries/axiosPro';
     <button class="btn" @click="exportData">Export</button>
     <button class="btn" @click="importInputShow=!importInputShow">Import</button>
     <input type="file" v-if="importInputShow" @change="importData"/>
-    <editForm v-if="showForm" :editItem="editItem" @cancel-edit="showForm = false" @fetchPrints="fetchPrints"></editForm>
+    <editForm v-if="showForm" :editItem="editItem" @cancel-edit="showForm = false" @fetchPrints="fetchPrints" :key="componentFormKey"></editForm>
     <div class="tree-box">
     <itemsList v-if="items.length>0" :items="items" :key="componentKey" @edit-item="onEditItem" :theParent="0" ></itemsList>
     </div>
@@ -30,6 +31,7 @@ export default {
             editItem:{},
             items: [] as Array<{ id: number;[key: string]: any }>,            
             componentKey: 0,
+            componentFormKey:0,
             printFor:localStorage.getItem('createPrintFor'),
             importInputShow:false,
         }
@@ -70,6 +72,14 @@ export default {
             reader.readAsText(file);   
         },
         exportData(){
+            for(const item of this.items){
+                const itemDiv=document.getElementById(divId(item.id));
+                const image=itemDiv.querySelector('.item-photo');
+                console.log(item.id, image);
+            }
+            
+            return;//TODO
+
             const content=JSON.stringify(this.items);
             // Step 3: Create a Blob from the JSON string
             const blob = new Blob([content], { type: "application/json" });
@@ -108,6 +118,8 @@ export default {
         onEditItem(id, parent=0) {           
             if(id>0){
                 this.editItem = this.items.find(item => item.id === id);
+               
+                console.log("onEditItem found item", this.editItem);
             }else{
                 this.editItem = {
                     id:0,
@@ -119,9 +131,10 @@ export default {
                     task_id:0,
                 };
             }
-            
+            this.componentFormKey++;        
             this.showForm = true;
-        }
+        },
+       
     }
 }
 </script>

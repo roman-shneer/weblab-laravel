@@ -26,13 +26,14 @@ final class PrintsService
 
     public function update($uid, $args){
         $task = Prints::where('id',$args['id'])->where('user_id', $uid)->first();            
-        $task->title = $args['title'] ?? '';
-        $task->description = $args['description'] ?? '';
-        $task->date = $args['date'];
-        $task->photo = $args['photo'];
-        $task->parents = $args['parents'];          
-        $task->task_id=$args['task_id'];
+        $task->title = $args['title'] ?? $task->title;
+        $task->description = $args['description'] ?? $task->description;
+        $task->date = $args['date'] ?? $task->date;
+        $task->photo = $args['photo'] ?? $task->photo;
+        $task->parents = $args['parents'] ?? $task->parents;
+        $task->task_id = $args['task_id'] ?? $task->task_id;
         $task->save();
+        return $task;
     }
     
     public function delete(int $uid, int $id)
@@ -63,6 +64,18 @@ final class PrintsService
         )
             ->where('user_id', $uid)
             ->where('id',$id)            
+            ->first();
+
+        return $item;
+    }
+
+    public function getUserPrintByName(int $uid, string $name)
+    {
+        $item = Prints::select(
+            'id', 'title', 'description', 'date', 'photo', 'parents', 'user_id','date'
+        )
+            ->where('user_id', $uid)
+            ->where('title',$name)            
             ->first();
 
         return $item;

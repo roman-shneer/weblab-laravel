@@ -21,8 +21,8 @@
 **/*.jfm
 **/charts
 **/docker-compose*
-#**/docker-files/laravel_test.sql
-#**/docker-files/laravel.sql
+#**/docker-files/weblab_test.sql
+#**/docker-files/weblab.sql
 #**/compose.y*ml
 #!**/composer.json
 #!**/composer.lock

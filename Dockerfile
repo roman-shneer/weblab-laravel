@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+#syntax=docker/dockerfile:1
 
 # Comments are provided throughout this file to help you get started.
 # If you need more help, visit the Dockerfile reference guide at
@@ -30,16 +30,31 @@
 
 FROM php:8.4-apache
 RUN apt-get update
-RUN docker-php-ext-install pdo pdo_mysql
+RUN php -i
+RUN docker-php-ext-install pdo pdo_mysql 
+#intl
 RUN apt-get install -y \
-		libfreetype-dev \
+		libfreetype6-dev \
+    	libjpeg-dev \
+    	libpng-dev \
+		libwebp-dev \
 		libjpeg62-turbo-dev \
 		libpng-dev \
-	&& docker-php-ext-configure gd --with-freetype --with-jpeg \
-	&& docker-php-ext-install -j$(nproc) gd
-RUN apt-get install -y libicu-dev && docker-php-ext-configure intl \
-	&& docker-php-ext-install intl
-# Your PHP application may require additional PHP extensions to be installed
+		zip \
+		npm \
+		libicu-dev \
+#		freetype2 \
+#		git \
+	&& docker-php-ext-install -j$(nproc) gd \
+	&& docker-php-ext-configure gd --with-freetype --with-jpeg
+	#&& docker-php-ext-install libicu-dev intl zip git mariadb-client npm
+ 
+#RUN docker-php-ext-install intl 
+#RUN docker-php-ext-install git 
+#RUN docker-php-ext-install mariadb-client 
+
+#RUN docker-php-ext-install libicu-dev
+	# Your PHP application may require additional PHP extensions to be installed
 # manually. For detailed instructions for installing extensions can be found, see
 # https://github.com/docker-library/docs/tree/master/php#how-to-install-more-php-extensions
 # The following code blocks provide examples that you can edit and use.
@@ -54,8 +69,7 @@ RUN apt-get install -y libicu-dev && docker-php-ext-configure intl \
 # https://github.com/docker-library/docs/tree/master/php#configuration
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 RUN a2enmod rewrite
-RUN apt-get update
-RUN apt-get install -y zip git mariadb-client npm
+#RUN apt-get update && apt-get install -y zip git mariadb-client npm
 COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
 
 COPY . /var/www/html
@@ -65,9 +79,11 @@ RUN npm update npm
 RUN npm install 
 RUN npm run build
 #RUN npm run dev
-RUN chown -R www-data /var/www/html/
+RUN chown -R www-data /var/www/html/ && chgrp -R www-data /var/www/html/
 RUN php artisan storage:link
+
 # Switch to a non-privileged user (defined in the base image) that the app will run under.
 # See https://docs.docker.com/go/dockerfile-user-best-practices/
 USER www-data
-#RUN composer install
+EXPOSE 80
+RUN composer install

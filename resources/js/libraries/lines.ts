@@ -45,3 +45,7 @@ function getOffset(el:HTMLElement) {
 export function gettreeBox() { 
     return document.querySelector('.tree-box');
 }
+
+export function divId(id:string){
+    return `tree-item-${id}`;
+}

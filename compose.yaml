@@ -45,10 +45,12 @@ services:
           MYSQL_DATABASE: weblab
           MYSQL_USER: testuser
           MYSQL_PASSWORD: testpass    
+          MYSQL_DATABASE_TEST: weblab_test
         ports:
           - "3306:3306"      
-        volumes:        
-          - ./docker-files/weblab.sql:/docker-entrypoint-initdb.d/weblab.sql
+        volumes:             
+          - db_data:/var/lib/mysql
+          - ./docker-files:/docker-entrypoint-initdb.d
         attach: false
   #mongodb:
   #      image: mongo:latest

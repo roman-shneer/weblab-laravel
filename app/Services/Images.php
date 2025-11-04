@@ -20,13 +20,13 @@ final class Images
 
 
     public function delete(string $imagePath){
-        Log::info($this->$name.__FUNCTION__,['imagePath'=>$imagePath]);
+        Log::info($this->name.__FUNCTION__,['imagePath'=>$imagePath]);
         Storage::disk('public')->delete("images/".$imagePath);
     }
 
     /* save image data to image path */
     public function saveData(string $imagePath, string $imageData){
-        Log::info($this->$name.__FUNCTION__,['imagePath'=>$imagePath]);
+        Log::info($this->name.__FUNCTION__,['imagePath'=>$imagePath]);
         Storage::disk('public')->put("images/".$imagePath, $this->prepareImageData($imageData));
     }
 
@@ -44,7 +44,7 @@ final class Images
     }
 
     public function deployRemoveImage(int|null $uid, string|null $imageData, string|null $imageToDelete){
-        Log::info($this->$name.__FUNCTION__,['imageToDelete'=>$imageToDelete]);        
+        Log::info($this->name.__FUNCTION__,['imageToDelete'=>$imageToDelete]);        
         if(!$this->isBase64Data($imageData)){
             //its filename
             $imageURLStarts = env('APP_URL')."storage/images/".$uid."/";

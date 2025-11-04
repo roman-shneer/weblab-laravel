@@ -53,6 +53,9 @@ export default {
             task_id:editItem.task_id || 0,
         }
     },
+    updated(){
+        console.log("Edit form updated", this.editItem);
+    },
     methods: {
         preloadPhoto(event: any) {
             const file = event.target.files[0];
@@ -73,9 +76,7 @@ export default {
                 task_id:this.task_id
             };
            
-            axiosPro.post('/print_save', itemData, (response) => {
-                console.log("Item saved successfully:", response);
-                 
+            axiosPro.post('/print_save', itemData, (response) => {                 
                 this.$emit('cancel-edit');
                 this.$emit('fetchPrints');                 
             });
@@ -106,6 +107,7 @@ h1{
     border:solid black 1px;
     padding:20px;
     z-index:99;
+    box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);
 }
 .form-input {
     width: 100%;

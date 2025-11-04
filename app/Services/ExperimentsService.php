@@ -71,8 +71,10 @@ final class ExperimentsService
         if (!empty($args['title']??'')) {
             $query->having('title','LIKE', "%" . $args['title'] . "%");
         }
-
-        if  (!empty($args['status']??'')) {
+        #echo "**********\n";
+        #print_r($args);
+        #echo "**********\n";
+        if  (isset($args['status'])) {           
             $query->having('status', $args['status']);
         }
         if  (!empty($args['source']??'')) {
@@ -89,33 +91,35 @@ final class ExperimentsService
 
     public function insert($uid, $args)
     {
-         $expNumbers = explode(",", $args['exp_number']);
-            $expNumbers = array_map('trim', $expNumbers);
-            foreach ($expNumbers as $expNumber) {
-                $task = Task::create([
-                    'exp_number' => $expNumber,
-                    'title' => $args['title'],
-                    'description' => $args['description'] ?? '',
-                    'status' => $args['status'],
-                    'source' => $args['source'],
-                    'user_id' => $uid,
-                    'created_at' => $args['datetime'],
-                    'updated_at' => $args['datetime']
-                ]);
-            }
+        $expNumbers = explode(",", $args['exp_number']);
+        $expNumbers = array_map('trim', $expNumbers);
+        foreach ($expNumbers as $expNumber) {
+            $task = Task::create([
+                'exp_number' => $expNumber,
+                'title' => $args['title'],
+                'description' => $args['description'] ?? '',
+                'status' => $args['status'],
+                'source' => $args['source'],
+                'user_id' => $uid,
+                'created_at' => $args['datetime'],
+                'updated_at' => $args['datetime']
+            ]);
+        }
+        return $task;
     }
 
 
     public function update($uid, $args)
     {
-        $task = Task::where('id',$args['id'])->where('user_id', $uid)->first();            
-        $task->title = $args['title'] ?? '';
-        $task->description = $args['description'] ?? '';
-        $task->exp_number = $args['exp_number'];
-        $task->status = $args['status'] ?? 0;
-        $task->source = $args['source'] ?? '';
-        $task->created_at = $args['datetime'] ?? now();
+        $task = $this->getTask($uid, $args['id']);
+        $task->title = $args['title'] ?? $task->title;
+        $task->description = $args['description'] ?? $task->description;
+        $task->exp_number = $args['exp_number'] ?? $task->exp_number;
+        $task->status = $args['status'] ?? $task->status;
+        $task->source = $args['source'] ?? $task->source;
+        $task->created_at = $args['datetime'] ?? $task->created_at;
         $task->save();
+        return $task;
     }
 
     public function delete(int $uid, int $id)
@@ -125,6 +129,18 @@ final class ExperimentsService
         if ($task) {
             $task->delete();
         }
+    }
+
+    public function getTask(int $uid, int $id)
+    {
+        $task = Task::where('user_id', $uid)->where('id', $id)->first();
+        return $task;
+    }
+
+    public function getTaskByName(int $uid, string $title)
+    {
+        $task = Task::where('user_id', $uid)->where('title', $title)->first();
+        return $task;
     }
 
    
