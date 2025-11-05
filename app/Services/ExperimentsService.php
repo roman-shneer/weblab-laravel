@@ -62,6 +62,7 @@ final class ExperimentsService
             DB::raw('SUBSTRING_INDEX(GROUP_CONCAT(source ORDER BY created_at DESC SEPARATOR  "|"),"|",1) as source'),
             DB::raw('SUBSTRING_INDEX(GROUP_CONCAT(description ORDER BY created_at DESC SEPARATOR  "|"),"|",1) as description'),
             DB::raw('GROUP_CONCAT(DISTINCT DATE(created_at) ORDER BY created_at DESC) as dates'),
+            DB::raw('MAX(created_at) as max_created_at')
             )
             ->where('user_id', $uid);
 
@@ -83,7 +84,7 @@ final class ExperimentsService
         if (!empty($args['date'] ?? '')) {
             $query->having('dates', 'LIKE', "%" . $args['date'] . "%");
         }
-        $tasks = $query->groupBy('exp_number')->orderBy('created_at', 'DESC')->get()->toArray();
+        $tasks = $query->groupBy('exp_number')->orderBy('max_created_at', 'DESC')->get()->toArray();
 
         return $tasks;
     }
