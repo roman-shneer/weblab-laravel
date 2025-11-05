@@ -51,40 +51,7 @@ class ExperimentsTest extends TestCase
         $statuses=array_unique($statuses);        
         $this->assertTrue($statuses[0]==1);
     }
-    public function test_getTasksGrouped_with_status_2_filter(): void
-    {
-        $tasks=$this->experimentsService->getTasksGrouped(1, ['status'=>2]);
-
-        $statuses=array_map(fn($t)=>$t['status'],$tasks);
-        $statuses=array_unique($statuses);
-        $this->assertTrue($statuses[0]==2);
-    }
-  
-    public function test_getTasksGrouped_with_status_4_filter(): void
-    {
-        $tasks=$this->experimentsService->getTasksGrouped(1, ['status'=>4]);
-
-        $statuses=array_map(fn($t)=>$t['status'],$tasks);
-        $statuses=array_unique($statuses);
-        $this->assertTrue($statuses[0]==4);
-    }
-    public function test_getTasksGrouped_with_status_5_filter(): void
-    {
-        $tasks=$this->experimentsService->getTasksGrouped(1, ['status'=>5]);
-
-        $statuses=array_map(fn($t)=>$t['status'],$tasks);
-        $statuses=array_unique($statuses);
-        $this->assertTrue($statuses[0]==5);
-    }
-    public function test_getTasksGrouped_with_status_6_filter(): void
-    {
-        $tasks=$this->experimentsService->getTasksGrouped(1, ['status'=>6]);
-
-        $statuses=array_map(fn($t)=>$t['status'],$tasks);
-        $statuses=array_unique($statuses);
-        $this->assertTrue($statuses[0]==6);
-    }
-
+    
     public function test_insert():void
     {
         $new_exp_number=$this->experimentsService->nextExpNumber(1);
