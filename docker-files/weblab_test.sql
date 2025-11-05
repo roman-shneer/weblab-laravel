@@ -374,5 +374,5 @@ CREATE TABLE `prints` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 
-ALTER TABLE `weblab`.`prints` 
+ALTER TABLE `weblab_test`.`prints` 
 /*ADD INDEX `user_id_idx` USING BTREE (`user_id`) ;*/
