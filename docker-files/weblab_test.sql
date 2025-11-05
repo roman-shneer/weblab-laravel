@@ -6,8 +6,8 @@
 -- Время создания: Окт 29 2025 г., 03:45
 -- Версия сервера: 11.4.7-MariaDB
 -- Версия PHP: 7.2.22
-
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+SET GLOBAL SQL_MODE="";
+-- SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET AUTOCOMMIT = 0;
 START TRANSACTION;
 SET time_zone = "+00:00";
