@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import NewForm from '../components/NewForm.vue';
-import SearchForm from '../components/SearchForm.vue';
-//import EncText from '../components/encText.vue';
+import NewForm from '../components/Experiments/NewForm.vue';
+import SearchForm from '../components/Experiments/SearchForm.vue';
 import Header from '../components/Header.vue';
 
 import axiosPro from '../libraries/axiosPro';
-import Helper from '../libraries/helper';
+import {renderDate, renderTime} from '../libraries/myDate';
 import Enc from "../libraries/Enc";
 </script>
 <script lang="ts">
@@ -33,8 +32,9 @@ export default {
             flashMessage: '',
             showForm: false,
             editItem: {},
+            editSubitemId: 0,
             showDescription:0,
-          
+           
         };
     },
     methods: {
@@ -72,10 +72,11 @@ export default {
 
        
 
-        editItemForm(exp_number: number) {
+        editItemForm(exp_number: number, subitem_id: number = 0) {
             axiosPro.get('/tasks', { exp_number: exp_number }, (response: any) => {
                 
                 this.editItem = response.data.items[0];
+                this.editSubitemId = subitem_id;
                 this.subitems = response.data.items;
                 this.showForm = true;
 
@@ -89,7 +90,7 @@ export default {
                 exp_number: this.max_id,
                 title: '',
                 description: '',
-                datetime: Helper.date() + ' ' + Helper.time(),
+                datetime: renderDate() + ' ' + renderTime(),
                 source: 0,
                 status: 0
             }
@@ -97,7 +98,7 @@ export default {
         },
 
         setDate(datetime: string) {
-            this.searchFormAttributes.date = Helper.date(datetime);
+            this.searchFormAttributes.date = renderDate(datetime);
         },
 
         setStatus(status: string) {
@@ -147,6 +148,17 @@ export default {
                 text = text.substring(0, 50) + '...';
             }
             return text;
+        },
+
+        handlerPrintShow(){
+            const lsKey='showExperimentFor';
+            const task_id=localStorage.getItem(lsKey);
+            if(task_id!=null){
+                  axiosPro.get('/task/'+task_id, {}, (response: any) => {
+                    this.editItemForm(response.data.task.exp_number, response.data.task.id);
+                    localStorage.removeItem(lsKey);                
+                });
+            }
         }
 
     },
@@ -160,6 +172,7 @@ export default {
 
     mounted() {
         this.search();
+        this.handlerPrintShow();       
     }
 }
 </script>
@@ -168,7 +181,7 @@ export default {
     <div v-if="flashMessage.length > 0" class="flashMessage">{{ flashMessage }}</div>
     <div class="items-list">
         <SearchForm :statuses="statuses" :searchFormAttributes="searchFormAttributes" @search="search" />
-        <NewForm :editItem="editItem" :subitems="subitems" :statuses="statuses" v-if="showForm" @closeForm="closeForm"
+        <NewForm :editItem="editItem" :editSubitemId="editSubitemId" :subitems="subitems" :statuses="statuses" v-if="showForm" @closeForm="closeForm"
             @search="search" @saveForm="saveForm" />
         <br />
         <div class="middle-box">
@@ -189,7 +202,7 @@ export default {
                 <div v-for="item in items" class="table-row" v-bind:key="item.id" @click="showDescription=showDescription==item.exp_number?0:item.exp_number">
                     <div class="table-content">
                         <div class="table-cell" @click="setId(item.exp_number)">{{item.exp_number}}</div>
-                        <div class="table-cell"  @click="setDate(item.datetime)">{{Helper.renderTimeDate(item.datetime, 'date')}}</div>
+                        <div class="table-cell"  @click="setDate(item.datetime)">{{renderDate(item.datetime, 'date')}}</div>
                         <div class="table-cell"  @click="setName">{{item.title}}</div>
                         <div class="table-cell" @click="setSource(item.source)">{{item.source}}</div>
                         <div class="table-cell"  @click="setStatus(item.status)">{{renderStatus(item.status)}}</div>
@@ -315,7 +328,7 @@ body {
     width:100%;
 }
 .middle-box{
-    width:60vw;
+    width:800px;
     margin:0 auto;
 }
 

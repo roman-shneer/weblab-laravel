@@ -31,7 +31,7 @@
     </div>
 </template>
 <script lang="ts">
-import SelectStatus from '../components/SelectStatus.vue';
+import SelectStatus from './SelectStatus.vue';
 export default {
     name: 'SearchForm',
     props: {

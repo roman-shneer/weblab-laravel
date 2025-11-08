@@ -3,21 +3,27 @@ import Header from '../components/Header.vue';
 import itemsList from '../components/Prints/itemsList.vue';
 import editForm from '../components/Prints/editForm.vue';
 import axiosPro from '../libraries/axiosPro';
-import {divId} from '../libraries/lines';
+import {divId, removeLines} from '../libraries/lines';
 </script>
 <template>
    <Header title="WebLab - Prints"></Header>
+   
    <div class="prints-container">
     <button @click="showForm = true" class="btn">Add New Print</button>
-    <button class="btn" @click="exportData">Export</button>
-    <button class="btn" @click="importInputShow=!importInputShow">Import</button>
-    <input type="file" v-if="importInputShow" @change="importData"/>
+    <span style="display:inline-box;float:right;">
+        <button class="btn" @click="exportData">Export</button>
+        <button class="btn" @click="importInputShow=!importInputShow">Import</button>
+        <input type="file" v-if="importInputShow" @change="importData"/>
+        <button class="btn" @click="dropAll">Drop All</button>
+    </span>
+    
+    <hr/>
     <editForm v-if="showForm" :editItem="editItem" @cancel-edit="showForm = false" @fetchPrints="fetchPrints" :key="componentFormKey"></editForm>
     <div class="tree-box">
     <itemsList v-if="items.length>0" :items="items" :key="componentKey" @edit-item="onEditItem" :theParent="0" ></itemsList>
     </div>
    </div>
-   
+       
 </template>
 
 <script lang="ts">
@@ -31,8 +37,7 @@ export default {
             editItem:{},
             items: [] as Array<{ id: number;[key: string]: any }>,            
             componentKey: 0,
-            componentFormKey:0,
-            printFor:localStorage.getItem('createPrintFor'),
+            componentFormKey:0,            
             importInputShow:false,
         }
     },
@@ -41,18 +46,25 @@ export default {
 
     mounted() {
         this.fetchPrints();      
-       
-        if(this.printFor!=null){
-            this.createPrintFor();            
+        this.handlerExperimentCreate();  
+        
+    },
+
+    watch:{
+        items(newValue, oldValue){
+            console.log('watch',newValue);
+            if(newValue.length>0){
+                this.handlerExperimentShow();     
+            }
         }
     },
 
-
     methods: {
-       
+        
         fetchPrints() {
 
-            axiosPro.get('/get_prints', {}, (response) => {                
+            axiosPro.get('/get_prints', {}, (response) => { 
+                removeLines();               
                 this.items = response.data;
                 this.componentKey++;                
             });
@@ -64,23 +76,39 @@ export default {
             reader.onload = (e: any) => {               
                 const data=JSON.parse(e.target.result);
                 //TODO!!! need save to DB
-                this.items=data;               
-                this.componentKey++;  
+                axiosPro.post('/import_prints',{items:data},(response)=>{
+                    this.fetchPrints();
+                });
+
                 this.importInputShow=false;
                
             };
             reader.readAsText(file);   
         },
         exportData(){
-            for(const item of this.items){
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            const items=[];           
+            for(const itemOrig of this.items){
+                const item=Object.assign({},itemOrig);
+
                 const itemDiv=document.getElementById(divId(item.id));
                 const image=itemDiv.querySelector('.item-photo');
-                console.log(item.id, image);
-            }
-            
-            return;//TODO
+                console.log(image);
+                canvas.width = image.naturalWidth;
+                canvas.height = image.naturalHeight;
+                context.drawImage(image, 0, 0);                
+                const u=new URL(image.src)
+                const fileName=u.pathname.split('/').pop();
+                const ext=fileName.split('.').pop();
 
-            const content=JSON.stringify(this.items);
+                const base64ImageUrl = canvas.toDataURL(`image/${ext}`);                
+                item.photo=base64ImageUrl;
+                items.push(item);
+            }
+            const dateStr = new Date().toISOString().substr(0, 10);
+           
+            const content=JSON.stringify(items);
             // Step 3: Create a Blob from the JSON string
             const blob = new Blob([content], { type: "application/json" });
 
@@ -90,7 +118,7 @@ export default {
             // Step 5: Create a temporary anchor element
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'data.json'; // Specify the name of the file
+            a.download = `prints-backup-${dateStr}.json`; // Specify the name of the file
 
             // Step 6: Append to DOM and trigger the download
             document.body.appendChild(a);
@@ -100,26 +128,18 @@ export default {
             document.body.removeChild(a);
             URL.revokeObjectURL(url); // Free up memory
         },
-        createPrintFor(){
-            axiosPro.get(`/task/${this.printFor}`,{},(response)=>{
-                const task=response.data.task;
-                this.editItem={
-                    id:0,
-                    title:task.title+' ('+task.exp_number+')',
-                    description:task.description,
-                    task_id:task.id,
-                    date:new Date().toISOString().substr(0,10),
-                };
-                this.showForm=true;
 
-               localStorage.removeItem('createPrintFor');
-            });
+        dropAll(){
+            if(confirm("Are you sure you want to delete all prints? This action cannot be undone.")){
+                axiosPro.post('/print_delete_all',{id:0},(response)=>{
+                    this.fetchPrints();
+                });
+            }
         },
-        onEditItem(id, parent=0) {           
+
+        onEditItem(id:number, parent:number=0) {           
             if(id>0){
                 this.editItem = this.items.find(item => item.id === id);
-               
-                console.log("onEditItem found item", this.editItem);
             }else{
                 this.editItem = {
                     id:0,
@@ -134,6 +154,36 @@ export default {
             this.componentFormKey++;        
             this.showForm = true;
         },
+
+        handlerExperimentCreate(){
+            const lsKey='createPrintFor';
+            const task_id=localStorage.getItem(lsKey);
+            if(task_id!=null){
+                  axiosPro.get(`/task/${task_id}`,{},(response)=>{
+                    const task=response.data.task;
+                    this.editItem={
+                        id:0,
+                        title:task.title+' ('+task.exp_number+')',
+                        description:task.description,
+                        task_id:task.id,
+                        date:new Date().toISOString().substr(0,10),
+                    };
+                    this.showForm=true;
+
+                localStorage.removeItem(lsKey);
+                });
+
+            }
+        },
+        handlerExperimentShow(){
+            const lsKey='showPrintFor';
+            const print_id=localStorage.getItem(lsKey);
+             if(print_id!=null){
+                this.onEditItem(parseInt(print_id));
+                localStorage.removeItem(lsKey);                
+            }
+        }
+
        
     }
 }
@@ -142,6 +192,7 @@ export default {
 .prints-container {
     padding: 20px;
     margin-top: 30px;
+  
 }   
 .btn {
     background: #4CAF50;
@@ -158,7 +209,10 @@ export default {
     cursor: pointer;
     box-shadow: 1px 1px 5px #888888;
 }
-
+.middle-box{
+    width:60vw;
+    margin:0 auto;
+}
 </style>
 <style>
 .connect-line{
@@ -168,5 +222,17 @@ export default {
 }
 .tree-box{
     position:relative;
+    overflow-x:auto;
+}
+
+@media only screen and (max-width: 600px) {  
+    #app .prints-container {
+        padding: 10px;
+        margin-top: 40px;
+    }
+    #app .btn{
+        font-size:14px;
+    }
+  
 }
 </style>

@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import itemsList from "./itemsList.vue";
 import { connectDivs, gettreeBox, divId } from "../../libraries/lines";
+import axiosPro from "../../libraries/axiosPro";
 import settingIcon from "/storage/app/public/icons/settings.svg";
+import {renderDate} from "../../libraries/myDate";
 </script>
 <template>
   <table border="1" className="tree-table">
@@ -15,13 +17,17 @@ import settingIcon from "/storage/app/public/icons/settings.svg";
             :data-id="item.id"
           >
             <div class="image-container">
-              <img :src="item.photo" class="item-photo" />
+              <img :src="item.photo" class="item-photo" :title="item.description"/>
             </div>
             <div>({{ item.id }}) {{ item.title }}</div>
             <div>
               <small>{{ item.date.split("-").reverse().join("-") }}</small>
             </div>
             <div>
+              <span v-if="item.task!=null" @click="redirectToPrint(item.task_id)" class="exp-task" :title="item.task.description">
+                <div>Task: {{item.task.title}}</div>
+                <div>{{renderDate(item.task.updated_at, true)}}</div>
+              </span>
               <img
                 :src="settingIcon"
                 alt="Settings"
@@ -80,6 +86,11 @@ export default {
     };
   },
   methods: {
+    redirectToPrint(printId){
+      if(confirm("Go to the experiment page?")){
+        axiosPro.go('/experiments',"showExperimentFor",printId);       
+      }
+    },
     enterActions(itemId) {
       const closeMenu = () => {
         this.showActionsMenu = 0;
@@ -127,18 +138,9 @@ export default {
       this.$emit("edit-item", id, parent);
     },
 
-    removeLines() {
-      const lines = document.querySelectorAll(".connect-line");
-      if (lines == null) {
-        return lines;
-      }
-      lines.forEach((line) => {
-        line.remove();
-      });
-    },
 
     async addLines() {
-      this.removeLines();
+      //this.removeLines();
       const box = gettreeBox();
       await this.$nextTick();
       if (this.theParent > 0) {
@@ -162,6 +164,15 @@ export default {
 };
 </script>
 <style scoped>
+.exp-task{
+  border:solid black 1px;
+  background:black;
+  color:white;
+  font-size:10px;
+  padding:1px;
+  line-height:1;
+  display:inline-block;
+}
 .tree-table {
   border-collapse: collapse;
 }
@@ -174,6 +185,7 @@ export default {
   height: 200px;
   width: 120px;
   position: relative;
+  box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);
 }
 .edit-button {
   color: blue;
@@ -199,7 +211,7 @@ export default {
   box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
 
   right: 10px;
-  margin-top: 16px;
+  margin-top: 6px;
   z-index: 1;
   padding: 5px;
 }

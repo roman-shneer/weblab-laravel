@@ -1,11 +1,5 @@
 <script setup lang="ts">
-//import NewForm from '../components/NewForm.vue';
-//import SearchForm from '../components/SearchForm.vue';
-////import EncText from '../components/encText.vue';
 import Header from '../components/Header.vue';
-
-//import axiosPro from '../libraries/axiosPro';
-//import Enc from "../libraries/Enc";
 </script>
 <script lang="ts">
 

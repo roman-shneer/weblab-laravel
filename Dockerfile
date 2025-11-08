@@ -75,14 +75,12 @@ COPY . /var/www/html
 COPY .htaccess /var/www/html/.htaccess
 WORKDIR /var/www/html
 RUN npm update npm
-RUN npm install 
-RUN npm run build
+RUN npm install && npm run build
 #RUN npm run dev
 RUN chown -R www-data /var/www/html/ && chgrp -R www-data /var/www/html/
-RUN php artisan storage:link
-
 # Switch to a non-privileged user (defined in the base image) that the app will run under.
 # See https://docs.docker.com/go/dockerfile-user-best-practices/
 USER www-data
-EXPOSE 80
 RUN composer install
+RUN php artisan storage:link
+EXPOSE 80

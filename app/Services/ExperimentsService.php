@@ -29,10 +29,11 @@ final class ExperimentsService
     //get_tasks for a specific exp_number
     public function getExpNumberTasks($uid, $exp_number)
     {
-        $query=Task::select(
+        $query=Task::with('prints')->select(
             'id', 'exp_number', 'title', 'description', 'status', 'source', 'user_id',
             DB::raw('CAST(created_at AS DATETIME) as datetime')
             )
+            
             ->where('user_id', $uid);
         if  (!empty($exp_number)) {
             $query->where('exp_number', $exp_number);

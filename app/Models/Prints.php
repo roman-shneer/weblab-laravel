@@ -28,4 +28,9 @@ class Prints extends Model
         'user_id',
         'task_id'
     ];
+
+    public function task()
+    {
+        return $this->belongsTo(Task::class);
+    }
 }

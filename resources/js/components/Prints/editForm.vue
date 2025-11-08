@@ -5,26 +5,23 @@ import axiosPro from '../../libraries/axiosPro';
 
 </script>
 <template>
-    <div className="new-form">
-        <h1>Add new Print</h1>
+    <div className="new-form">        
         <div>
             <label>Title</label>
-            <input type="text" name="title" v-model="title" class="form-input"/>
-               
+            <input type="text" name="title" v-model="title" class="form-input" placeholder="Enter Title"/>               
         </div>
         <div>
             <label>Description</label>
-            <textarea name="description" v-model="description" class="form-input"></textarea>
+            <textarea name="description" v-model="description" class="form-input" placeholder="Enter Description"></textarea>
         </div>
         <div>
             <label>Date</label>
-            <input type="date" name="date" v-model="date" class="form-input" />
+            <input type="date" name="date" v-model="date" class="form-input" placeholder="Enter Date"/>
         </div>
         <div>
             <label>Photo</label>
-            <input type="file" name="photo" @change="preloadPhoto"  class="form-input" />
-            <img v-if="photo" :src="photo" alt="Your print" style="max-height:200px;"/>
-
+            <input type="file" name="photo" @change="preloadPhoto"  class="form-input" placeholder="Upload Photo"/>
+            <canvas id="photo-canvas"></canvas>            
         </div>
         <div>
             <label>Parent</label>
@@ -39,10 +36,13 @@ import axiosPro from '../../libraries/axiosPro';
     </div>
 </template>
 <script lang="ts">
+let canvas;
+
 export default {
     props: ['editItem'],
     data() {
         const editItem = this.editItem || {};
+        
         return {
             title:editItem.title || '',
             description:editItem.description || '',
@@ -53,25 +53,55 @@ export default {
             task_id:editItem.task_id || 0,
         }
     },
-    updated(){
-        console.log("Edit form updated", this.editItem);
+    
+    mounted(){
+        canvas= document.getElementById('photo-canvas') as HTMLCanvasElement;     
+        if(this.photo){
+            this.loadPhoto(this.photo);
+        }
     },
     methods: {
-        preloadPhoto(event: any) {
+
+        canvasAddImage(img, canvas){
+            const ratio=img.width/img.height;
+            const ctx=canvas.getContext('2d');
+            if(img.width>img.height){                
+                canvas.height=canvas.width/ratio;
+            }else{
+                canvas.width=canvas.height*ratio;
+            } 
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.drawImage(img,0,0,canvas.width,canvas.height);  
+        },
+
+        loadPhoto(src:string){            
+            const img= new Image();
+            img.onload=()=>{
+                this.canvasAddImage(img,canvas);                                  
+            };
+            img.src = src;
+        },  
+
+        preloadPhoto(event: any) {           
             const file = event.target.files[0];
             const reader = new FileReader();
             reader.onload = (e: any) => {
-                this.photo = e.target.result;
+                this.loadPhoto(e.target.result);                
             };
             reader.readAsDataURL(file);
         },
+
+        getImageDataUrl(){
+            return canvas.toDataURL('image/png');
+        },
+
         save() {
             const itemData = {
                 id: this.id,
                 title: this.title,
                 description: this.description,
                 date: this.date,
-                photo: this.photo,
+                photo: this.getImageDataUrl(),
                 parents: this.parents,
                 task_id:this.task_id
             };
@@ -101,13 +131,15 @@ h1{
     text-align:center;
 }
 .new-form { 
-    position:absolute;
+    position:fixed;
     top:10%;
     left:30%;
     border:solid black 1px;
     padding:20px;
-    z-index:99;
+    z-index:99999;
     box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);
+    background:white;
+    border-radius:10px;
 }
 .form-input {
     width: 100%;
@@ -141,5 +173,23 @@ h1{
 .buttons-div {
     display:flex;
     justify-content: space-between;
+}
+#photo-canvas{
+    margin:0 auto;
+    width:200px;
+    height:200px;
+    border:1px solid #ccc;
+}
+@media only screen and (max-width: 600px) {      
+    #app .new-form {
+        left:5%;
+        width:90vw;
+    }
+    #app #photo-canvas{
+      
+        width:100px;
+        height:100px;
+        
+    }
 }
 </style>

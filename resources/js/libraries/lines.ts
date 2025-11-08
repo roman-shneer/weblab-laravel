@@ -49,3 +49,14 @@ export function gettreeBox() {
 export function divId(id:string){
     return `tree-item-${id}`;
 }
+
+
+export function removeLines() {
+      const lines = document.querySelectorAll(".connect-line");
+      if (lines == null) {
+        return;
+      }
+      lines.forEach((line) => {
+        line.remove();
+      });
+}

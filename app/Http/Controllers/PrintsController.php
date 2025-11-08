@@ -66,4 +66,48 @@ class PrintsController extends Controller
         });
         return json_encode($prints);
     }
+
+    public function import(Request $request){
+        $uid = $this->uid();        
+        $all = $request->all();
+        if($uid>0){
+           # $data=json_decode($all['items'], true);
+
+            $connections=[];
+            $parents=[];
+            foreach($all['items'] as $item){
+                $oldId=$item['id'];
+                unset($item['id']);
+                if($item['photo']!=null){
+                    $item['photo']=$this->Images->deployRemoveImage($uid, $item['photo'], null);
+                }
+                
+                $newPrint=$this->PrintsService->insert($uid, $item);
+                $connections[$oldId]=$newPrint->id;
+                $parents[]=$item['parents'];
+            }
+
+            //update parent ids
+            $parents=array_unique($parents);
+            foreach($parents as $parentId){
+                if($parentId!=null && isset($connections[$parentId])){
+                    $this->PrintsService->updateParentId($uid, $parentId, $connections[$parentId]);
+                }
+            }
+        }        
+    }
+
+    public function deleteAll(Request $request){
+        $uid = $this->uid();        
+        $all = $request->all();
+        if($uid>0){
+            $prints=$this->PrintsService->getUserPrints($uid);
+            foreach($prints as $item){
+                if($item->photo!=null){                
+                    event(new ImageChanged(null,null,$item->photo));
+                }
+                $item->delete();
+            }            
+        }        
+    }
 }

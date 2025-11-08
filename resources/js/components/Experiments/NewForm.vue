@@ -1,7 +1,7 @@
 <script setup>
 import { defineEmits } from "vue";
 import SelectStatus from './SelectStatus.vue';
-const $emit = defineEmits(["closeForm","renderTimeDate"]);
+const $emit = defineEmits(["closeForm"]);
 </script>
 <template>
     <div id="edit-form">
@@ -59,14 +59,27 @@ const $emit = defineEmits(["closeForm","renderTimeDate"]);
                             <button class="btn f-left" @click="createPrint"  v-if="state.id>0">Create Print</button>                         
                         </td>                    
                     </tr>
+                    <tr v-if="state.prints!=undefined && state.prints.length>0">
+                        <td colspan="2">
+                            <div class="note">
+                            Prints
+                                <hr/>
+                                <div v-for="print in state.prints" class="print-item">
+                                    <div><img :src="`/storage/images/${print.photo}`" @click="()=>gotoPrint(print.id)" /></div>
+                                    <div>{{print.title}}</div>
+                                    <div>{{print.date}}</div>
+                                </div>
+                            </div>
+                        </td>                    
+                    </tr>
                 </tbody>
             </table>
             <ul class="subitems" v-if="subitems.length>0">
                 <li v-for="(item, index) in subitems" :key="index" v-bind:class = "(state.id==item.id)?'active_subitem':''" @click="changeActiveSubitem(item.id)">
                     <div>   
                         <span class="subitem-datetime nowrap">
-                            {{Helper.renderTimeDate(item.datetime).split(' ')[0]}}                                              
-                            <div><b>{{Helper.renderTimeDate(item.datetime).split(' ')[1]}}</b></div>
+                            {{renderTime(item.datetime)}}                                              
+                            <div><b>{{renderDate(item.datetime, true)}}</b></div>
                         </span>                 
                         <span>
                             {{item.title}}                
@@ -75,7 +88,9 @@ const $emit = defineEmits(["closeForm","renderTimeDate"]);
                     </div>                
                     <div class="description">
                         {{item.description}}
+                        <div v-if="item.prints.length>0" style="float:right;">Have prints {{item.prints.length}}</div>
                     </div>
+                    
                 </li>
                 <li v-if="subitems.length==0">No subitems</li>
             </ul>
@@ -87,11 +102,11 @@ const $emit = defineEmits(["closeForm","renderTimeDate"]);
 
 <script>
 
-import axiosPro from '../libraries/axiosPro';
-import Helper from '../libraries/helper';
+import axiosPro from '../../libraries/axiosPro';
+import {renderTime, renderDate} from '../../libraries/myDate';
 export default {
     name: 'NewForm',
-    props: ['editItem','statuses','subitems'],         
+    props: ['editItem','editSubitemId','statuses','subitems'],         
     state: {},     
     inheritAttrs: false,
    
@@ -117,13 +132,14 @@ export default {
                 description: '',
                 status: status,
                 source: source,                            
-                date:Helper.date(),
-                time: Helper.time(),                
+                date:renderDate(),
+                time: renderTime(),                
             },            
             encryptableVars:['title', 'description', 'source']
         }
     },
     methods: {        
+        
         changeActiveSubitem(id) {             
             this.state = this.subitems.find((item) => item.id == id);
             this.state.date = this.state.datetime.split(' ')[0];
@@ -145,12 +161,21 @@ export default {
             delete args.time;            
             this.$emit('saveForm', args);
         },
+        gotoPrint(id){
+            if(confirm("You will be redirected to Prints management")){
+                axiosPro.go('/prints',"showPrintFor",id);
+            }
+        },
         createPrint(){
             if(confirm("You will be redirected to Prints management")){
-                localStorage.setItem("createPrintFor",this.state.id);
-                axiosPro.go('/prints');
+                axiosPro.go('/prints',"createPrintFor",this.state.id);
             }
         }
+    },
+    mounted() {
+        if(this.editSubitemId>0){
+            this.changeActiveSubitem(this.editSubitemId);
+        }        
     },
     components: {
         SelectStatus,
@@ -197,8 +222,8 @@ export default {
 }
 #edit-form{
     border:solid black 1px;
-    width:50vw;
-    left:25vw;
+    width:800px;
+    left:calc(50% - 400px);
     position:fixed;    
     top:5vh;
     z-index: 1;
@@ -278,6 +303,19 @@ export default {
     line-height: 1;
     margin-bottom: 5px;
     font-style: italic;
+}
+.print-item{
+    display:inline-block;
+    border:solid #ccc 1px;
+    padding:5px;
+    margin:5px;
+    border-radius:5px;    
+}
+.print-item img{
+    max-width:100px;
+    max-height:100px;
+    display:block;
+    margin:0 auto 5px auto;
 }
 @media only screen and (max-width: 600px) {     
     #edit-form{

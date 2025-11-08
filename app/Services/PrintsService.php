@@ -12,19 +12,19 @@ final class PrintsService
         //
     }
 
-    public function insert($uid,$args){
+    public function insert(int $uid,array $args){
         return Prints::create([            
             'title' => $args['title'],
             'description' => $args['description'] ?? '',
             'date' => $args['date'],
             'photo' => $args['photo'],
-            'parents' => $args['parents'],
+            'parents' => (int)$args['parents']??0,
             'user_id' => $uid,
-            'task_id'=>$args['task_id']
+            'task_id'=>$args['task_id']??0
         ]);
     }
 
-    public function update($uid, $args){
+    public function update(int $uid, array $args){
         $task = Prints::where('id',$args['id'])->where('user_id', $uid)->first();            
         $task->title = $args['title'] ?? $task->title;
         $task->description = $args['description'] ?? $task->description;
@@ -47,8 +47,8 @@ final class PrintsService
 
     public function getUserPrints(int $uid)
     {
-        $items = Prints::select(
-            'id', 'title', 'description', 'date', 'photo', 'parents', 'user_id','date'
+        $items = Prints::with('task')->select(
+            'id', 'title', 'description', 'date', 'photo', 'parents', 'user_id','date','task_id'
         )
             ->where('user_id', $uid)
             ->orderBy('id', 'desc')
@@ -72,12 +72,22 @@ final class PrintsService
     public function getUserPrintByName(int $uid, string $name)
     {
         $item = Prints::select(
-            'id', 'title', 'description', 'date', 'photo', 'parents', 'user_id','date'
+            'id', 'title', 'description', 'date', 'photo', 'parents', 'user_id','date','task_id'
         )
             ->where('user_id', $uid)
             ->where('title',$name)            
             ->first();
 
         return $item;
+    }
+
+    public function updateParentId(int $uid, int $oldParentId, int $newParentId){           
+        Prints::where('user_id', $uid)
+            ->where('parents',$oldParentId)
+            ->get()
+            ->each(function ($item) use ($oldParentId, $newParentId) {
+                $item->parents = $newParentId;                
+                $item->save();
+            });
     }
 }

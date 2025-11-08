@@ -10,7 +10,7 @@ Route::get('/tasks_grouped', [ExperimentsController::class, 'getAll'])->name('ta
 //get all tasks for a given exp_number
 Route::get('/tasks',[ExperimentsController::class, 'getForExpNumber'])->name('tasks.exp.number')->middleware('auth');
 
-//save single task
+//get single task
 Route::get('/task/{id}', [ExperimentsController::class, 'getOne'])->name('task')->middleware('auth');
 
 //save single task
@@ -26,3 +26,6 @@ Route::post("/print_save", [PrintsController::class, 'save'])->name('print.save'
 Route::post("/print_delete", [PrintsController::class, 'delete'])->name('print.delete')->middleware('auth');
 
 Route::get('/get_prints',[PrintsController::class, 'getAll'])->name('print.getAll')->middleware('auth');
+
+Route::post('/import_prints',[PrintsController::class, 'import'])->name('print.import')->middleware('auth');
+Route::post('/print_delete_all',[PrintsController::class, 'deleteAll'])->name('print.deleteAll')->middleware('auth');

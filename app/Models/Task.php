@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
-
+use App\Models\Prints;
 
 class Task extends Model
 {
@@ -32,6 +32,11 @@ class Task extends Model
         'created_at',
         'updated_at',
     ];
+
+    public function prints()
+    {
+        return $this->hasMany(Prints::class);
+    }
 
     
    
