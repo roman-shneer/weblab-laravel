@@ -47,12 +47,9 @@ RUN apt-get install -y \
 	&& docker-php-ext-install -j$(nproc) gd \
 	&& docker-php-ext-configure gd --with-freetype --with-jpeg
 	#&& docker-php-ext-install libicu-dev intl zip git mariadb-client npm
- 
-#RUN docker-php-ext-install intl 
-#RUN docker-php-ext-install git 
-#RUN docker-php-ext-install mariadb-client 
-
-#RUN docker-php-ext-install libicu-dev
+RUN pecl install xdebug \
+    && docker-php-ext-enable xdebug
+COPY ./docker-files/xdebug.ini /usr/local/etc/php/conf.d/
 	# Your PHP application may require additional PHP extensions to be installed
 # manually. For detailed instructions for installing extensions can be found, see
 # https://github.com/docker-library/docs/tree/master/php#how-to-install-more-php-extensions
@@ -82,5 +79,7 @@ RUN chown -R www-data /var/www/html/ && chgrp -R www-data /var/www/html/
 # See https://docs.docker.com/go/dockerfile-user-best-practices/
 USER www-data
 RUN composer install
-RUN php artisan storage:link
+USER root
+RUN php artisan storage:link && php artisan route:clear
+USER www-data
 EXPOSE 80

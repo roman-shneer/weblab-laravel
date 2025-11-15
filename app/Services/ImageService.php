@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\File;
 use App\Events\ImageChanged;
 
-final class Images
+final class ImageService
 {
     /**
      * Create a new class instance.
@@ -69,7 +69,7 @@ final class Images
         return $uid . "/" . uniqid() . '.'  . $ext;
     }
 
-    private function imageUrlToName($image){
+    public function imageUrlToName($image){
         // Parse the URL to get the path
         $url=$image;
         $parsedUrl = parse_url($url);
@@ -77,5 +77,40 @@ final class Images
         return ltrim($path, '/'); // Remove leading slash, if any       
     }
     
+    public function assignDiscUsage(int $userId){
+        $userFiles=$this->getUserImages($userId); 
+         $size=0;
+        foreach($userFiles as $file){
+            $size+=filesize($file);
+        }          
+        return ['size'=>$size, 'count'=>count($userFiles)];      
+    }
 
+    public function checkUserFreeSize(array $user):bool{
+        $discUsage=$this->assignDiscUsage($user['id']);
+        $size=$discUsage['size']/(1024*1024);        
+        return $user['quota']>$size;
+    }
+
+    public function getUserImages(int $userId, $shortFormat=false):array{
+        $userPath=storage_path('app/public/images/' . $userId);
+        $images=[];
+        if(File::exists($userPath)){
+            $userFiles=glob($userPath."/*");
+            if($shortFormat==false){
+                return $userFiles;
+            }
+
+            foreach($userFiles as $file){
+                
+                $fileName=explode("/",$file);
+                $fileName=$fileName[count($fileName)-1];
+               # $images[$fileName]=$fileName;
+                $images[]=$userId."/".$fileName;
+            
+            }
+            return $images;
+        }
+        return [];
+    }
 }

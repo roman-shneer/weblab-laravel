@@ -14,8 +14,17 @@ services:
     container_name: webdata
     build:
       context: .
+    volumes:
+      - .:/var/www/html
+    #  - ./docker-files/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini
+    environment:
+      XDEBUG_MODE: debug
+      XDEBUG_CONFIG: "client_host=host.docker.internal client_port=9003 start_with_request=yes"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
-      - 80:80
+      - "80:80"
+    #  - "9003:9003"
     #  - 2222:22
     develop:
       watch:

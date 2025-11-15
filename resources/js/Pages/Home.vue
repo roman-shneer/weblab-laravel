@@ -18,7 +18,7 @@ export default {
 }
 </script>
 <template>
-    <Header :encrypt_pass="encrypt_pass" :encryptionStatus="encryptionStatus" @setEncryptPass="setEncryptPass" title="WebLab"></Header>
+    <Header title="WebLab"></Header>
     <div class="main-div">
         <div class="sub-div">
             <h2><a href="/experiments">Experiments</a></h2>

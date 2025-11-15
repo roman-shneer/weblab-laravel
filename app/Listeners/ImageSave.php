@@ -7,14 +7,14 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage; 
 
 use App\Events\imageChanged;
-use App\Services\Images;
+use App\Services\ImageService;
 
 class ImageSave
 {
     /**
      * Create the event listener.
      */
-    public function __construct(protected Images $Images)
+    public function __construct(protected ImageService $ImageService)
     {    
     }
 
@@ -24,10 +24,10 @@ class ImageSave
     public function handle(imageChanged $event): void
     {        
         if($event->fileName!=null && $event->imageContent!=null){
-            $this->Images->saveData($event->fileName, $event->imageContent);  
+            $this->ImageService->saveData($event->fileName, $event->imageContent);  
         }
         if($event->imageToDelete!=null && $event->imageToDelete!=$event->fileName){
-            $this->Images->delete($event->imageToDelete);
+            $this->ImageService->delete($event->imageToDelete);
         }      
     }
     

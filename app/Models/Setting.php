@@ -22,4 +22,9 @@ class Setting extends Model
         'setting_key',
         'setting_value',        
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

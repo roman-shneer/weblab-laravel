@@ -2,6 +2,7 @@
 import Header from '../components/Header.vue';
 import itemsList from '../components/Prints/itemsList.vue';
 import editForm from '../components/Prints/editForm.vue';
+import SearchForm from '../components/Prints/searchForm.vue';
 import axiosPro from '../libraries/axiosPro';
 import {divId, removeLines} from '../libraries/lines';
 </script>
@@ -9,18 +10,33 @@ import {divId, removeLines} from '../libraries/lines';
    <Header title="WebLab - Prints"></Header>
    
    <div class="prints-container">
-    <button @click="showForm = true" class="btn">Add New Print</button>
-    <span style="display:inline-box;float:right;">
-        <button class="btn" @click="exportData">Export</button>
-        <button class="btn" @click="importInputShow=!importInputShow">Import</button>
-        <input type="file" v-if="importInputShow" @change="importData"/>
-        <button class="btn" @click="dropAll">Drop All</button>
-    </span>
-    
+    <div>
+        <label class="quota-label">Disc usage:</label>
+        <span class="quota-graph">
+            <div class="quota-graph-legends">
+                <span>0mb</span>
+                <span>{{quota.quota}}mb</span>
+            </div>
+            <div style="border:solid black 1px">
+                <div class="quota-graph-line" :style="`width:${quota.used*100/quota.quota}%;`"></div>                
+            </div>
+            <div class="quota-graph-text" :style="`width:${quota.used*100/quota.quota}%;`">{{quota.used}}mb</div>
+        </span>
+    </div>
+    <div>
+        <button @click="showForm = true" class="btn">Add New Print</button>
+        <span style="display:inline-box;float:right;">
+            <button class="btn" @click="exportData">Export</button>
+            <button class="btn" @click="importInputShow=!importInputShow">Import</button>
+            <input type="file" v-if="importInputShow" @change="importData"/>
+            <button class="btn" @click="dropAll">Drop All</button>
+        </span>
+    </div>        
     <hr/>
-    <editForm v-if="showForm" :editItem="editItem" @cancel-edit="showForm = false" @fetchPrints="fetchPrints" :key="componentFormKey"></editForm>
+    <SearchForm @filterPrints="filterPrints"/>
+    <editForm v-if="showForm" :editItem="editItem" @cancel-edit="showForm = false" @fetchPrints="fetchPrints" @getUserQuota="getUserQuota" :key="componentFormKey" :quota="quota"/>
     <div class="tree-box">
-    <itemsList v-if="items.length>0" :items="items" :key="componentKey" @edit-item="onEditItem" :theParent="0" ></itemsList>
+    <itemsList v-if="items.length>0" :items="filterItems(items)" :key="componentKey" @edit-item="onEditItem" :theParent="0" ></itemsList>
     </div>
    </div>
        
@@ -35,10 +51,21 @@ export default {
         return {
             showForm:false,
             editItem:{},
-            items: [] as Array<{ id: number;[key: string]: any }>,            
+            items: [] as Array<{ id: number;[key: string]: any }>,  
+            itemsToShow:[] as Array<{ id: number;[key: string]: any }>,  
+            filter:{
+                id:'',
+                title:'',
+                date:'',
+                task_id:''
+            },
             componentKey: 0,
             componentFormKey:0,            
             importInputShow:false,
+            quota:{
+                used:0,
+                quota:10
+            }
         }
     },
 
@@ -46,13 +73,13 @@ export default {
 
     mounted() {
         this.fetchPrints();      
+        this.getUserQuota();
         this.handlerExperimentCreate();  
         
     },
 
     watch:{
-        items(newValue, oldValue){
-            console.log('watch',newValue);
+        items(newValue, oldValue){          
             if(newValue.length>0){
                 this.handlerExperimentShow();     
             }
@@ -60,7 +87,30 @@ export default {
     },
 
     methods: {
-        
+        filterItems(items){
+           
+            let newItems=items.values().toArray();
+            ['id','title','date','task_id'].forEach((fname)=>{
+                if(this.filter[fname]!=''){
+                newItems=newItems.filter((s)=>s[fname]==this.filter[fname]);
+                }
+            });
+            return newItems;
+        },
+        filterPrints(params){
+            removeLines();   
+            this.filter=params;
+            this.componentKey++;            
+        },
+
+        getUserQuota(){
+            axiosPro.get('/get_quota', {}, (response) => { 
+                this.quota=response.data;
+               
+                console.log("quota response", response.data);                
+            });
+        },
+
         fetchPrints() {
 
             axiosPro.get('/get_prints', {}, (response) => { 
@@ -69,13 +119,13 @@ export default {
                 this.componentKey++;                
             });
         },
+
         importData(evt){
           
             const file = evt.target.files[0];
             const reader = new FileReader();
             reader.onload = (e: any) => {               
-                const data=JSON.parse(e.target.result);
-                //TODO!!! need save to DB
+                const data=JSON.parse(e.target.result);                
                 axiosPro.post('/import_prints',{items:data},(response)=>{
                     this.fetchPrints();
                 });
@@ -94,16 +144,14 @@ export default {
 
                 const itemDiv=document.getElementById(divId(item.id));
                 const image=itemDiv.querySelector('.item-photo');
-                console.log(image);
+              
                 canvas.width = image.naturalWidth;
                 canvas.height = image.naturalHeight;
                 context.drawImage(image, 0, 0);                
-                const u=new URL(image.src)
+                const u=new URL(image.src);
                 const fileName=u.pathname.split('/').pop();
-                const ext=fileName.split('.').pop();
-
-                const base64ImageUrl = canvas.toDataURL(`image/${ext}`);                
-                item.photo=base64ImageUrl;
+                const ext=fileName.split('.').pop();                     
+                item.photo=canvas.toDataURL(`image/${ext}`);
                 items.push(item);
             }
             const dateStr = new Date().toISOString().substr(0, 10);
@@ -223,8 +271,36 @@ export default {
 .tree-box{
     position:relative;
     overflow-x:auto;
+    padding-bottom:50px;
 }
-
+.quota-label{
+    display:inline-block;
+    width:10%;
+    vertical-align: top;
+    padding-top: 10px;
+}
+.quota-graph{
+    display:inline-block;
+    width:90%;
+}
+.quota-graph-line{
+    display:block;
+    background:blue;
+    height:5px;
+}
+.quota-graph-text{
+    text-align:right;
+    color:red;
+}
+.quota-graph-legends{
+    height:22px;
+}
+.quota-graph-legends span:first-child{
+    float:left;
+}
+.quota-graph-legends span:last-child{
+    float:right;
+}
 @media only screen and (max-width: 600px) {  
     #app .prints-container {
         padding: 10px;

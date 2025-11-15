@@ -5,7 +5,9 @@ import axiosPro from '../../libraries/axiosPro';
 
 </script>
 <template>
-    <div className="new-form">        
+    
+    <div className="new-form">       
+        <div v-if="errorMessage!=null" class="error-msg">{{errorMessage}}</div> 
         <div>
             <label>Title</label>
             <input type="text" name="title" v-model="title" class="form-input" placeholder="Enter Title"/>               
@@ -20,8 +22,9 @@ import axiosPro from '../../libraries/axiosPro';
         </div>
         <div>
             <label>Photo</label>
-            <input type="file" name="photo" @change="preloadPhoto"  class="form-input" placeholder="Upload Photo"/>
-            <canvas id="photo-canvas"></canvas>            
+            <input type="file" name="photo" @change="preloadPhoto"  class="form-input" placeholder="Upload Photo" v-if="quotaReached==false"/>
+            <div v-if="quotaReached" class="quota-reached">Quota reached</div>
+            <canvas id="photo-canvas" width="200" height="200"/>
         </div>
         <div>
             <label>Parent</label>
@@ -29,7 +32,7 @@ import axiosPro from '../../libraries/axiosPro';
         </div>
         <div class="buttons-div">
             <button @click="save" className="edit-btn">Save</button>
-            <button @click="deleteItem" className='edit-btn red'>Delete</button>
+            <button @click="deleteItem" className='edit-btn red' v-if="id!=0">Delete</button>
             <button @click="cancel" className='edit-btn gray'>Cancel</button>
         </div>
 
@@ -39,7 +42,7 @@ import axiosPro from '../../libraries/axiosPro';
 let canvas;
 
 export default {
-    props: ['editItem'],
+    props: ['editItem','quota'],
     data() {
         const editItem = this.editItem || {};
         
@@ -48,21 +51,34 @@ export default {
             description:editItem.description || '',
             date:editItem.date || new Date().toISOString().substr(0,10),
             photo:editItem.photo || '',
+            photoLoaded:false,
             parents:editItem.parents || 0,
             id:editItem.id || 0,
             task_id:editItem.task_id || 0,
+            errorMessage:null,
+            quotaReached:this.quota.used>this.quota.quota
         }
     },
     
     mounted(){
         canvas= document.getElementById('photo-canvas') as HTMLCanvasElement;     
-        if(this.photo){
+        if(this.photo.length>0){
             this.loadPhoto(this.photo);
+        }
+    },
+     watch:{
+        errorMessage(newValue, oldValue){ 
+            if(newValue!=null){
+                setTimeout(() => {                   
+                   this.errorMessage=null;
+                }, 2000);
+            }
         }
     },
     methods: {
 
         canvasAddImage(img, canvas){
+            
             const ratio=img.width/img.height;
             const ctx=canvas.getContext('2d');
             if(img.width>img.height){                
@@ -74,12 +90,13 @@ export default {
             ctx.drawImage(img,0,0,canvas.width,canvas.height);  
         },
 
-        loadPhoto(src:string){            
+        loadPhoto(src:string){        
             const img= new Image();
             img.onload=()=>{
                 this.canvasAddImage(img,canvas);                                  
             };
             img.src = src;
+            this.photoLoaded=true;
         },  
 
         preloadPhoto(event: any) {           
@@ -96,6 +113,7 @@ export default {
         },
 
         save() {
+            
             const itemData = {
                 id: this.id,
                 title: this.title,
@@ -105,17 +123,37 @@ export default {
                 parents: this.parents,
                 task_id:this.task_id
             };
-           
+           if(this.validate(itemData)===false){
+                return;
+            }
             axiosPro.post('/print_save', itemData, (response) => {                 
                 this.$emit('cancel-edit');
-                this.$emit('fetchPrints');                 
+                this.$emit('fetchPrints');             
+                this.$emit('getUserQuota');    
             });
             
+        },
+        validate(itemData){             
+            if(itemData.title.length==0){
+                this.errorMessage="Title required";
+                return false;
+            }
+            if(this.photoLoaded==false){                
+                this.errorMessage="Photo required";
+                return false;
+            }
+            const finalSize=parseFloat(this.quota.used)+itemData.photo.length/(1024*1024);
+            if(finalSize>this.quota.quota){
+                this.errorMessage="Upload reach quota limit";
+                return false;
+            }
+            return true;
         },
         deleteItem() {
              axiosPro.post('/print_delete', { id: this.id }, () => {
                  this.$emit('cancel-edit');
                  this.$emit('fetchPrints');
+                 this.$emit('getUserQuota');    
             });
         },
         cancel() {
@@ -164,6 +202,12 @@ h1{
     cursor: pointer;
     box-shadow: 1px 1px 5px #888888;
 }
+.quota-reached{
+    color:red;
+    text-align:center;
+    display: inline-block;
+    width: 60%;
+}
 .red{
     background-color: #f44336;
 }
@@ -175,10 +219,19 @@ h1{
     justify-content: space-between;
 }
 #photo-canvas{
-    margin:0 auto;
-    width:200px;
-    height:200px;
+    margin:0 auto;   
     border:1px solid #ccc;
+}
+.error-msg{
+    color:white;
+    font-weight:bold;
+    padding:20px 40px;
+    background:red;
+    position:fixed;
+    left:38%;
+    top:35%;
+    border-radius:10px;
+    box-shadow:0px 8px 16px 2px rgba(0,0,0,0.4);
 }
 @media only screen and (max-width: 600px) {      
     #app .new-form {

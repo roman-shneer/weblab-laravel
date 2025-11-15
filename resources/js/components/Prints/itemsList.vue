@@ -25,7 +25,7 @@ import {renderDate} from "../../libraries/myDate";
             </div>
             <div>
               <span v-if="item.task!=null" @click="redirectToPrint(item.task_id)" class="exp-task" :title="item.task.description">
-                <div>Task: {{item.task.title}}</div>
+                <div>Task:[{{item.task.id}}] {{item.task.title}}</div>
                 <div>{{renderDate(item.task.updated_at, true)}}</div>
               </span>
               <img
@@ -80,8 +80,12 @@ let intval = null;
 export default {
   props: ["items", "theParent"],
   data() {
+    if(this.theParent==0){
+      console.log('itemsList', this.items)
+    }
+    const ids=this.items.map(s=>s.id);
     return {
-      itemsToRender: this.items.filter((i: any) => i.parents == this.theParent),
+      itemsToRender: this.items.filter((i: any) => i.parents == this.theParent || (this.theParent==0 && ids.includes(parseInt(i.parents)) == false)),
       showActionsMenu: 0,
     };
   },
