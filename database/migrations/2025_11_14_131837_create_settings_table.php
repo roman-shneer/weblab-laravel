@@ -16,7 +16,7 @@ return new class extends Migration
             #$table->integer('user_id');
             $table->string('setting_key');
             $table->string('setting_value');
-            $table->unsignedBigInteger('user_id')->after('id'); // assuming 'id' is your primary key
+            $table->unsignedBigInteger('user_id'); // assuming 'id' is your primary key
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             #$table->timestamps();
         });
