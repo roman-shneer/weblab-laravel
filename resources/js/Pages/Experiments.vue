@@ -5,10 +5,10 @@ import Header from '../components/Header.vue';
 
 import axiosPro from '../libraries/axiosPro';
 import {renderDate, renderTime} from '../libraries/myDate';
-import Enc from "../libraries/Enc";
+
 </script>
 <script lang="ts">
-
+import {downloadData, importData} from '../libraries/myData.ts';
 export default {
     props: {
 
@@ -34,7 +34,7 @@ export default {
             editItem: {},
             editSubitemId: 0,
             showDescription:0,
-           
+            showImport:false
         };
     },
     methods: {
@@ -159,6 +159,29 @@ export default {
                     localStorage.removeItem(lsKey);                
                 });
             }
+        },
+
+        exportMyData(){
+            axiosPro.post('/export_tasks',{},(response: any) => {                
+                downloadData("experiments",response.data);
+            });
+        },
+
+        importMyData(evt){
+            importData(evt.target.files[0], 'import_tasks', ()=>{
+                this.setFlashMessage("Imported");
+                this.showImport=false;   
+                this.search();             
+            })
+        },
+
+        dropAll(){
+            if(confirm("Confirm to delete all")){
+                axiosPro.delete('/api/tasks_delete_all',{},(response: any) => {                
+                    this.setFlashMessage("Deleted");
+                    this.search();
+                });
+            }
         }
 
     },
@@ -185,11 +208,17 @@ export default {
             @search="search" @saveForm="saveForm" />
         <br />
         <div class="middle-box">
+            
             <div class="middle-btn-box">
-                <span class="message">{{ message }}</span>
+                <span class="message">{{ message }}</span>                
                 <button @click="addNewForm" class="btn new_btn">New experiment (Next Exp. Id: {{ max_id }})</button>    
             </div>
-
+            <div class="">
+                <button class="btn" @click="exportMyData">Export</button>
+                <button class="btn" @click="showImport=!showImport">Import</button>
+                <input type="file" v-if="showImport" @change="importMyData"/>
+                <button class="btn" @click="dropAll">Drop all</button>
+            </div>
             <div class="table-headers">
                 <div class="table-cell">#</div>
                 <div class="table-cell">Date</div>

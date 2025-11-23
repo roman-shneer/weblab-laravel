@@ -10,39 +10,31 @@
 
 
 services:
-  server:
-    container_name: webdata
-    build:
-      context: .
-    volumes:
-      - .:/var/www/html
-    #  - ./docker-files/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini
-    environment:
-      XDEBUG_MODE: debug
-      XDEBUG_CONFIG: "client_host=host.docker.internal client_port=9003 start_with_request=yes"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    ports:
-      - "80:80"
-    #  - "9003:9003"
-    #  - 2222:22
-    develop:
-      watch:
-        - action: sync
-          path: .
-          target: /var/www/html
-          ignore:
-            - node_modules/
-        - action: rebuild
-          path: package.json
-    depends_on:
-      - mysql  # Ensures MySQL starts before the PHP app
-    #depends_on:
-    #  - mysql
-    #depends_on:
-    #  mongodb:
-      #  condition: service_healthy
-    #command: "npm start"
+  #server:
+  #  container_name: webdata
+  #  build:
+  #    context: .
+  #  volumes:
+  #    - .:/var/www/html  
+  #  environment:
+  #    XDEBUG_MODE: debug
+  #    XDEBUG_CONFIG: "client_host=host.docker.internal client_port=9003 start_with_request=yes"
+  #  extra_hosts:
+  #    - "host.docker.internal:host-gateway"
+  #  ports:
+  #   - "80:80"   
+  #  develop:
+  #    watch:
+  #      - action: sync
+  #        path: .
+  #        target: /var/www/html
+  #        ignore:
+  #          - node_modules/
+  #      - action: rebuild
+  #        path: package.json
+  #  depends_on:
+  #    - mysql 
+    
     
 
   mysql:

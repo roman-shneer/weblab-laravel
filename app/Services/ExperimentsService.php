@@ -96,16 +96,22 @@ final class ExperimentsService
         $expNumbers = explode(",", $args['exp_number']);
         $expNumbers = array_map('trim', $expNumbers);
         foreach ($expNumbers as $expNumber) {
-            $task = Task::create([
+
+            $data=[
                 'exp_number' => $expNumber,
                 'title' => $args['title'],
                 'description' => $args['description'] ?? '',
                 'status' => $args['status'],
                 'source' => $args['source'],
                 'user_id' => $uid,
-                'created_at' => $args['datetime'],
-                'updated_at' => $args['datetime']
-            ]);
+                'created_at' => $args['datetime']??$args['created_at'],
+                'updated_at' => $args['datetime']??$args['updated_at']
+            ];
+            if(isset($args['id'])){
+                $data['id']=$args['id'];
+            }
+
+            $task = Task::create($data);
         }
         return $task;
     }
@@ -120,6 +126,9 @@ final class ExperimentsService
         $task->status = $args['status'] ?? $task->status;
         $task->source = $args['source'] ?? $task->source;
         $task->created_at = $args['datetime'] ?? $task->created_at;
+        if(isset($args['updated_at'])){
+           $task->updated_at = $args['updated_at'];
+        }
         $task->save();
         return $task;
     }
@@ -129,6 +138,13 @@ final class ExperimentsService
       
         $task = $this->getTask($uid, $id);
         if ($task) {
+            $task->delete();
+        }
+    }
+
+    public function deleteAll(int $uid){
+        $tasks = Task::where('user_id', $uid)->get();
+        foreach($tasks as $task){
             $task->delete();
         }
     }
@@ -143,6 +159,11 @@ final class ExperimentsService
     {
         $task = Task::where('user_id', $uid)->where('title', $title)->first();
         return $task;
+    }
+
+    public function getUserTasks(int $uid){
+        $result=Task::where('user_id', $uid)->get()->toArray();        
+        return $result;
     }
 
    

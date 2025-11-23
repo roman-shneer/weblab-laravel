@@ -103,8 +103,39 @@ class PrintsController extends Controller
     public function import(Request $request){
         $uid = $this->uid();        
         $all = $request->all();
+        
         if($uid>0){
-           # $data=json_decode($all['items'], true);
+            
+            $input=[];
+            foreach($all['items'] as $item){
+              
+                $input[$item['id']]=$item;
+            }
+            
+            $prints=$this->PrintsService->getUserPrints($uid);
+            foreach($prints as $print){
+                $printArray[$print['id']]=$print;
+            }
+            foreach(array_keys($input) as $id){
+                if(isset($printArray[$id])){
+                    $inputMTime=strtotime($input[$id]['date']);
+                    $printMTime=strtotime($printArray[$id]['date']);
+                    if($inputMTime<$taskMTime){
+                        //skip
+                        continue;
+                    }elseif($inputMTime>$printMTime){
+                    //update
+                    $input[$id]['photo']=$this->ImageService->deployRemoveImage($uid, $input[$id]['photo'], null);
+                     $this->PrintsService->update($uid, $input[$id]);
+                    }
+                }else{
+                //insert
+                $input[$id]['photo']=$this->ImageService->deployRemoveImage($uid, $input[$id]['photo'], null);
+                $this->PrintsService->insert($uid, $input[$id]);
+                }
+            }
+
+            /*
 
             $connections=[];
             $parents=[];
@@ -126,7 +157,7 @@ class PrintsController extends Controller
                 if($parentId!=null && isset($connections[$parentId])){
                     $this->PrintsService->updateParentId($uid, $parentId, $connections[$parentId]);
                 }
-            }
+            }*/
         }        
     }
 
@@ -135,12 +166,15 @@ class PrintsController extends Controller
         $all = $request->all();
         if($uid>0){
             $prints=$this->PrintsService->getUserPrints($uid);
-            foreach($prints as $item){
-                if($item->photo!=null){                
-                    event(new ImageChanged(null,null,$item->photo));
-                }
+            foreach($prints as $item){               
                 $item->delete();
             }            
+
+            $excessImages=$this->ImageService->getUserImages($uid,true);
+            foreach($excessImages  as $file){                
+                $this->ImageService->delete($file);
+            }
+             return json_encode(['result'=>'ok']);
         }        
     }
 }

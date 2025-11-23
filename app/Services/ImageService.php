@@ -105,7 +105,6 @@ final class ImageService
                 
                 $fileName=explode("/",$file);
                 $fileName=$fileName[count($fileName)-1];
-               # $images[$fileName]=$fileName;
                 $images[]=$userId."/".$fileName;
             
             }

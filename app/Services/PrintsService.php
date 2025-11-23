@@ -13,7 +13,8 @@ final class PrintsService
     }
 
     public function insert(int $uid,array $args){
-        return Prints::create([            
+
+        $data=[            
             'title' => $args['title'],
             'description' => $args['description'] ?? '',
             'date' => $args['date'],
@@ -21,7 +22,11 @@ final class PrintsService
             'parents' => (int)$args['parents']??0,
             'user_id' => $uid,
             'task_id'=>$args['task_id']??0
-        ]);
+        ];
+        if(isset($args['id'])){
+            $data['id']=$args['id'];
+        }
+        return Prints::create($data);
     }
 
     public function update(int $uid, array $args){

@@ -21,6 +21,8 @@ Route::group(['middleware' => ['auth']], function () {
     //delete single task
     Route::delete('/task', [ExperimentsController::class, 'delete'])->name('task.delete');
 
+    Route::delete('/api/tasks_delete_all',[ExperimentsController::class, 'deleteAll'])->name('task.deleteAll');
+
     //save print
     Route::post("/print_save", [PrintsController::class, 'save'])->name('print.save');
 
@@ -30,9 +32,14 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/get_prints',[PrintsController::class, 'getAll'])->name('print.getAll');
 
     Route::post('/import_prints',[PrintsController::class, 'import'])->name('print.import');
-    Route::post('/print_delete_all',[PrintsController::class, 'deleteAll'])->name('print.deleteAll');
+
+    Route::post('/import_tasks',[ExperimentsController::class, 'import'])->name('tasl.import');
+    Route::post('/api/print_delete_all',[PrintsController::class, 'deleteAll'])->name('print.deleteAll');
+
 
     Route::get('/get_quota',[PrintsController::class, 'getQuota'])->name('print.getQuota');
+
+    Route::post('/export_tasks',[ExperimentsController::class, 'exportUserData'])->name('task.exportUserData');
 });
 
 

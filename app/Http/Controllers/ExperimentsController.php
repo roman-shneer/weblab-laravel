@@ -47,11 +47,56 @@ class ExperimentsController extends Controller
         ]);
     }
 
-    public function delete(Request $request){
-        $uid = $this->uid();
-        $id = $request->input('id');        
-        $task = $this->ExperimentsService->delete($uid, $id);
+    public function delete(Request $request){   
+        $task = $this->ExperimentsService->delete($this->uid(), $request->input('id'));
         return json_encode(['result' => 'ok']);
+    }
+
+    public function deleteAll(Request $request){
+        $uid = $this->uid();
+     
+        $task = $this->ExperimentsService->deleteAll($uid);
+    }
+
+    public function exportUserData(Request $request ){
+         $uid = $this->uid();
+         $tasks = $this->ExperimentsService->getUserTasks($uid);
+        return json_encode($tasks);
+    }
+
+    public function import(Request $request){
+        $uid = $this->uid();
+        $all = $request->all();
+        foreach($all['items'] as $item){
+            $input[$item['id']]=$item;
+        }
+        
+        
+        $tasks = $this->ExperimentsService->getUserTasks($uid);
+        $taskArray=[];
+        foreach($tasks as $task){
+            $taskArray[$task['id']]=$task;
+        }
+
+        foreach(array_keys($input) as $id){
+            if(isset($taskArray[$id])){
+                //comparing
+                $inputMTime=strtotime($input[$id]['updated_at']);
+                $taskMTime=strtotime($taskArray[$id]['updated_at']);
+                if($inputMTime<$taskMTime){
+                    //skip
+                    continue;
+                }elseif($inputMTime>$taskMTime){
+                    //update
+                     $this->ExperimentsService->update($uid, $input[$id]);
+                }
+            }else{
+            //insert
+            $this->ExperimentsService->insert($uid, $input[$id]);
+            }
+        }
+         return json_encode(['result' => 'ok']);
+      
     }
 
 }

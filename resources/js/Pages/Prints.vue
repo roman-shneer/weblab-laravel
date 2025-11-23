@@ -28,7 +28,7 @@ import {divId, removeLines} from '../libraries/lines';
         <span style="display:inline-box;float:right;">
             <button class="btn" @click="exportData">Export</button>
             <button class="btn" @click="importInputShow=!importInputShow">Import</button>
-            <input type="file" v-if="importInputShow" @change="importData"/>
+            <input type="file" v-if="importInputShow" @change="importMyData"/>
             <button class="btn" @click="dropAll">Drop All</button>
         </span>
     </div>        
@@ -44,6 +44,7 @@ import {divId, removeLines} from '../libraries/lines';
 
 <script lang="ts">
 import {useTemplateRef} from 'vue';
+import {downloadData, importData} from '../libraries/myData.ts';
 export default {
     
     data() {
@@ -120,8 +121,14 @@ export default {
             });
         },
 
-        importData(evt){
-          
+        importMyData(evt:any){
+            
+            importData(evt.target.files[0],'import_prints',()=>{
+                this.fetchPrints();
+                this.getUserQuota();
+                this.importInputShow=false;
+            });
+            /*
             const file = evt.target.files[0];
             const reader = new FileReader();
             reader.onload = (e: any) => {               
@@ -133,9 +140,9 @@ export default {
                 this.importInputShow=false;
                
             };
-            reader.readAsText(file);   
+            reader.readAsText(file);   */
         },
-        exportData(){
+        exportData(){           
             const canvas = document.createElement('canvas');
             const context = canvas.getContext('2d');
             const items=[];           
@@ -154,33 +161,15 @@ export default {
                 item.photo=canvas.toDataURL(`image/${ext}`);
                 items.push(item);
             }
-            const dateStr = new Date().toISOString().substr(0, 10);
-           
-            const content=JSON.stringify(items);
-            // Step 3: Create a Blob from the JSON string
-            const blob = new Blob([content], { type: "application/json" });
 
-            // Step 4: Create a URL for the Blob
-            const url = URL.createObjectURL(blob);
-
-            // Step 5: Create a temporary anchor element
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `prints-backup-${dateStr}.json`; // Specify the name of the file
-
-            // Step 6: Append to DOM and trigger the download
-            document.body.appendChild(a);
-            a.click();
-
-            // Step 7: Clean up
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url); // Free up memory
+            downloadData("prints",items);
         },
 
         dropAll(){
             if(confirm("Are you sure you want to delete all prints? This action cannot be undone.")){
-                axiosPro.post('/print_delete_all',{id:0},(response)=>{
+                axiosPro.post('/api/print_delete_all',{id:0},()=>{
                     this.fetchPrints();
+                    this.getUserQuota();
                 });
             }
         },
