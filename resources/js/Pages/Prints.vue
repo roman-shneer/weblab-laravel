@@ -8,47 +8,50 @@ import {divId, removeLines} from '../libraries/lines';
 </script>
 <template>
    <Header title="WebLab - Prints"></Header>
-   
+   <div v-if="flashMessage.length > 0" class="flashMessage">{{ flashMessage }}</div>
    <div class="prints-container">
     <div>
         <label class="quota-label">Disc usage:</label>
         <span class="quota-graph">
-            <div class="quota-graph-legends">
+            <div class="quota-graph-legends" :style="`width:${quotaWidth}%;`">
                 <span>0mb</span>
                 <span>{{quota.quota}}mb</span>
             </div>
             <div style="border:solid black 1px">
-                <div class="quota-graph-line" :style="`width:${quota.used*100/quota.quota}%;`"></div>                
+                <div class="quota-graph-line" :style="`width:${quotaUsedWidth}%;`"></div>                
             </div>
-            <div class="quota-graph-text" :style="`width:${quota.used*100/quota.quota}%;`">{{quota.used}}mb</div>
+            <div class="quota-graph-text" :style="`width:${quotaUsedWidth}%;`">{{quota.used}}mb</div>
         </span>
     </div>
     <div>
         <button @click="showForm = true" class="btn">Add New Print</button>
         <span style="display:inline-box;float:right;">
             <button class="btn" @click="exportData">Export</button>
-            <button class="btn" @click="importInputShow=!importInputShow">Import</button>
-            <input type="file" v-if="importInputShow" @change="importMyData"/>
+            <button class="btn" @click="initImport">Import</button>
+            <input type="file" @change="importMyData" ref="importInput" style="display:none;"/>
             <button class="btn" @click="dropAll">Drop All</button>
         </span>
-    </div>        
+    </div>     
+    <div v-if="error!=null">{{error}}</div>   
     <hr/>
     <SearchForm @filterPrints="filterPrints"/>
     <editForm v-if="showForm" :editItem="editItem" @cancel-edit="showForm = false" @fetchPrints="fetchPrints" @getUserQuota="getUserQuota" :key="componentFormKey" :quota="quota"/>
-    <div class="tree-box">
-    <itemsList v-if="items.length>0" :items="filterItems(items)" :key="componentKey" @edit-item="onEditItem" :theParent="0" ></itemsList>
+    <div class="tree-box-container">
+        <div class="tree-box">
+            <itemsList v-if="items.length>0" :items="filterItems(items)" :key="componentKey" @edit-item="onEditItem" :theParent="0" ></itemsList>
+        </div>
     </div>
    </div>
        
 </template>
 
 <script lang="ts">
-import {useTemplateRef} from 'vue';
+//import {useTemplateRef} from 'vue';
 import {downloadData, importData} from '../libraries/myData.ts';
 export default {
-    
+    props:['error'],
     data() {
-        
+        console.log('error',this.error);
         return {
             showForm:false,
             editItem:{},
@@ -66,7 +69,10 @@ export default {
             quota:{
                 used:0,
                 quota:10
-            }
+            },
+            quotaUsedWidth:0,
+            quotaWidth:100,
+            flashMessage:''
         }
     },
 
@@ -98,17 +104,28 @@ export default {
             });
             return newItems;
         },
+
         filterPrints(params){
             removeLines();   
             this.filter=params;
             this.componentKey++;            
         },
 
+        setFlashMessage(msg: string) {
+            this.flashMessage = msg;
+            setTimeout(() => {
+                this.flashMessage = '';
+            }, 5000)
+        },
+
         getUserQuota(){
             axiosPro.get('/get_quota', {}, (response) => { 
                 this.quota=response.data;
-               
-                console.log("quota response", response.data);                
+                this.quotaUsedWidth=this.quota.used*100/this.quota.quota;              
+                if(this.quotaUsedWidth>100){
+                    this.quotaUsedWidth=100;
+                    this.quotaWidth=this.quota.quota*100/this.quota.used;
+                }               
             });
         },
 
@@ -121,27 +138,47 @@ export default {
             });
         },
 
+        dataValidator(data:any){
+            const fields=[
+                'id',
+                'title',
+                'description',
+                'date',
+                'parents',
+                'photo',              
+                'task_id',
+                'user_id'
+            ];
+            let result=true;
+            for(const d of data){
+                fields.forEach((field)=>{
+                    if((field in d)==false){
+                        console.log(field,d);
+                        result=false;
+                    }
+                });
+            }
+            if(result==false){
+                this.setFlashMessage("Import failed, not all fields match");
+            }
+            return result;
+        },
+
+        initImport(){
+            this.importInputShow=!this.importInputShow;
+            this.$refs.importInput.click();            
+        },
+
         importMyData(evt:any){
-            
-            importData(evt.target.files[0],'import_prints',()=>{
+            importData(evt.target.files[0],'import_prints',this.dataValidator,(response)=>{                
+                this.setFlashMessage(`Total:${response.total}, Imported: ${response.imported}, Updated: ${response.updated}, Skipped: ${response.skipped}, SkippedQuota: ${response.skippedQuota}`);
                 this.fetchPrints();
                 this.getUserQuota();
                 this.importInputShow=false;
             });
-            /*
-            const file = evt.target.files[0];
-            const reader = new FileReader();
-            reader.onload = (e: any) => {               
-                const data=JSON.parse(e.target.result);                
-                axiosPro.post('/import_prints',{items:data},(response)=>{
-                    this.fetchPrints();
-                });
-
-                this.importInputShow=false;
-               
-            };
-            reader.readAsText(file);   */
+            
         },
+
         exportData(){           
             const canvas = document.createElement('canvas');
             const context = canvas.getContext('2d');
@@ -250,6 +287,21 @@ export default {
     width:60vw;
     margin:0 auto;
 }
+.flashMessage {
+    border: solid red 1px;
+    padding: 1em;
+    position: fixed;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    left: 50%;
+    background: brown;
+    color: white;
+    font-weight: bold;
+    border-radius: 1em;
+    box-shadow: 1px 1px 5px #888888;
+    z-index: 99999;
+}
+
 </style>
 <style>
 .connect-line{
@@ -257,9 +309,9 @@ export default {
     z-index:9999;
     position:absolute;
 }
-.tree-box{
-    position:relative;
+.tree-box{    
     overflow-x:auto;
+    position:relative;    
     padding-bottom:50px;
 }
 .quota-label{
@@ -276,6 +328,7 @@ export default {
     display:block;
     background:blue;
     height:5px;
+    max-width:100%;
 }
 .quota-graph-text{
     text-align:right;
@@ -283,6 +336,7 @@ export default {
 }
 .quota-graph-legends{
     height:22px;
+    border:solid black 1px;
 }
 .quota-graph-legends span:first-child{
     float:left;

@@ -40,12 +40,14 @@ import {renderDate} from '../libraries/myDate';
             </tbody>
         </table>       
     </div>
-
-    <div v-if="editImagesUid!=null && editImages.length>0" class="edit-form">
+    <div v-if="editImagesUid!=null && Object.keys(editImages).length>0" class="edit-form">
         <table>
             <caption>Excess images</caption>
             <tbody>
-            <tr v-for="image in editImages">
+            <tr v-for="(image,i) in editImages">
+                <td>
+                    {{i+1}}
+                </td>
                 <td>
                     <img :src="image" class="excess-image"/>
                 </td>
@@ -113,14 +115,19 @@ export default {
                  
         },
         deleteImage(imageUrl){
+            console.log("DeleteImage", imageUrl);
             axiosPro.post('/api/admin_user_image_delete', {userId:this.editImagesUid,image:imageUrl}, (response)=>{
+                 console.log("DeleteImage", response);
                 this.editImages=this.editImages.filter((image)=>image!=imageUrl);               
             });
         },
         showImages(uid){
+            console.log("showImages", uid);
             axiosPro.post('/api/admin_user_images', {id:uid}, (response)=>{
+                
                 this.editImagesUid=uid;
                 this.editImages=response.data.images;
+                console.log("showImagesDone", this.editImagesUid, Object.keys(this.editImages).length);
             });       
         },
        

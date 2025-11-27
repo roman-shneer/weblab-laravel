@@ -79,10 +79,7 @@ const mousePositions = { x: 0, y: 0 };
 let intval = null;
 export default {
   props: ["items", "theParent"],
-  data() {
-    if(this.theParent==0){
-      console.log('itemsList', this.items)
-    }
+  data() {    
     const ids=this.items.map(s=>s.id);
     return {
       itemsToRender: this.items.filter((i: any) => i.parents == this.theParent || (this.theParent==0 && ids.includes(parseInt(i.parents)) == false)),

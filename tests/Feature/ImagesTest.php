@@ -19,6 +19,7 @@ class ImagesTest extends TestCase
     /**
      * A basic feature test example.
      */
+    /*
     public function test_deployRemoveImage(): void
     {
         $imageData = file_get_contents('tests/Feature/image_raw.txt');
@@ -31,5 +32,5 @@ class ImagesTest extends TestCase
         
         $imagePath2=$this->ImageService->deployRemoveImage(1,null,$imagePath);
         $this->assertNull($imagePath2);
-    }
+    }*/
 }

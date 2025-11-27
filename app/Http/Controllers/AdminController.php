@@ -5,19 +5,17 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\UserService;
 use App\Services\ImageService;
-use App\Services\PrintsService;
+use App\Domain\Imprint\ImprintService;
 class AdminController extends Controller
 {    
     public function __construct(
         protected UserService $UserService,
         protected ImageService $ImageService,
-        protected PrintsService $PrintsService
+        protected ImprintService $ImprintService
     ) {}
 
     public function getUsers(Request $request){      
         $users=$this->UserService->getAll()->toArray();               
-        
-        #$this->ImageService->assignDiscUsage($users);
     
         $users=array_map(fn($u)=>[
                 'id'=>$u['id'],
@@ -49,11 +47,12 @@ class AdminController extends Controller
 
     public function showUserImages(Request $request){
         $userId=$request->post('id');
-        $prints=$this->PrintsService->getUserPrints($userId)->toArray();
-        $printsImages=array_map(fn($p)=>$p['photo'],$prints);
+        $imprints = $this->ImprintService->getUserPrints($userId);
+        $printsImages = array_map(callback: fn($p) => $p['photo'], array: $imprints);
 
         $discImages=$this->ImageService->getUserImages($userId, true);
         $unregistered=array_diff($discImages, $printsImages);
+        sort($unregistered);
         return json_encode([
             'images'=>array_map(fn($image)=>asset('storage/images/'.$image), $unregistered)
         ]);
@@ -63,6 +62,7 @@ class AdminController extends Controller
         $userId=$request->post('userId');
         $image=$request->post('image');
         $imageName=$this->ImageService->imageUrlToName($image);
+        
         $this->ImageService->delete($imageName);
         return json_encode([
             'result'=>'ok'

@@ -23,14 +23,20 @@ export function downloadData(title:string, items: any) {
     URL.revokeObjectURL(url); // Free up memory
 }
 
-export function importData(file: File, apiPoint:string, callback:Function) {         
+export function importData(file: File, apiPoint:string, validator:Function, callback:Function) {         
     const reader = new FileReader();
-    reader.onload = (e: any) => {               
-        const data = JSON.parse(e.target.result);   
-        console.log("data", data);
-        axiosPro.post(`/${apiPoint}`,{items:data},()=>{
-            callback()
-        });            
+    reader.onload = (e: any) => {
+        const data = JSON.parse(e.target.result);        
+        if (validator(data)) {
+            axiosPro.post(`/${apiPoint}`, { items: data }, (response:any) => {
+                callback(response.data)
+            });
+        } else { 
+            return "Wrong data";
+        }
     };
-    reader.readAsText(file);   
+    if (file != null) { 
+        reader.readAsText(file);   
+    }
+    
 }

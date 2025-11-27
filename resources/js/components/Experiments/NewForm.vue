@@ -78,8 +78,8 @@ const $emit = defineEmits(["closeForm"]);
                 <li v-for="(item, index) in subitems" :key="index" v-bind:class = "(state.id==item.id)?'active_subitem':''" @click="changeActiveSubitem(item.id)">
                     <div>   
                         <span class="subitem-datetime nowrap">
-                            {{renderTime(item.datetime)}}                                              
-                            <div><b>{{renderDate(item.datetime, true)}}</b></div>
+                            {{renderTime(item.created_at)}}                                              
+                            <div><b>{{renderDate(item.created_at, true)}}</b></div>
                         </span>                 
                         <span>
                             {{item.title}}                
@@ -142,8 +142,9 @@ export default {
         
         changeActiveSubitem(id) {             
             this.state = this.subitems.find((item) => item.id == id);
-            this.state.date = this.state.datetime.split(' ')[0];
-            this.state.time = this.state.datetime.split(' ')[1];            
+            const t=this.state.created_at.split('T');
+            this.state.date = t[0];
+            this.state.time = t[1].substr(0,5);            
         },
         deleteTask() { 
             axiosPro.delete('/task', {id:this.state.id}, () => {                                
@@ -156,7 +157,7 @@ export default {
         },
         save() {       
             let args = this.state;
-            args.datetime = args.date + ' ' + args.time;
+            args.created_at = args.date + ' ' + args.time;
             delete args.date;
             delete args.time;            
             this.$emit('saveForm', args);

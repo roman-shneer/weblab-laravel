@@ -34,7 +34,7 @@ export default {
             editItem: {},
             editSubitemId: 0,
             showDescription:0,
-            showImport:false
+            showImport:false,
         };
     },
     methods: {
@@ -167,8 +167,35 @@ export default {
             });
         },
 
+        dataValidator(data:any){
+            const fields=[
+                'id',
+                'exp_number',
+                'title',
+                'description',
+                'source',
+                'status',                           
+                'created_at',
+                'updated_at',
+                'user_id'
+            ];
+            let result=true;
+            for(const d of data){
+                fields.forEach((field)=>{
+                    if((field in d)==false){
+                        result=false;
+                    }
+                });
+            }
+            if(result==false){
+                this.setFlashMessage("Import failed, not all fields match");                
+            }
+            return result;
+
+        },
+
         importMyData(evt){
-            importData(evt.target.files[0], 'import_tasks', ()=>{
+            importData(evt.target.files[0], 'import_tasks', this.dataValidator, ()=>{
                 this.setFlashMessage("Imported");
                 this.showImport=false;   
                 this.search();             

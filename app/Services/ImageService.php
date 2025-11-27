@@ -86,6 +86,12 @@ final class ImageService
         return ['size'=>$size, 'count'=>count($userFiles)];      
     }
 
+    public function getFileSize($fileName): int
+    {
+        $path = storage_path('app/public/images/' . $fileName);
+        return filesize($path);
+    }
+
     public function checkUserFreeSize(array $user):bool{
         $discUsage=$this->assignDiscUsage($user['id']);
         $size=$discUsage['size']/(1024*1024);        
@@ -112,4 +118,11 @@ final class ImageService
         }
         return [];
     }
+
+    public function validateQuotaAction($positiveSize, $negativeSize, $usage, $quota): bool
+    {
+        $futureSize = $usage + $positiveSize - $negativeSize;
+        return $futureSize < $quota;
+    }
+
 }

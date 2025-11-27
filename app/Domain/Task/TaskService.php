@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Domain\Task;
+use App\Domain\Task\Infrastructure\TaskRepository;
+use App\Domain\Task\Task;
+
+class TaskService
+{
+    private $taskRepository;
+
+    public function __construct(TaskRepository $taskRepository)
+    {
+        $this->taskRepository = $taskRepository;
+              
+    }
+
+    public function aggregatedByExpNumber($uid, $args){      
+        $exp_number=$args['exp_number']??null;
+        $title=$args['title'] ?? null;
+        $status=$args['status'] ?? null;
+        $source=$args['source'] ?? null;
+        $date=$args['date'] ?? null;       
+        return $this->taskRepository->aggregated(
+            $uid, 
+            $exp_number, 
+            $title, 
+            $status, 
+            $source, 
+            $date
+        );
+    }
+
+    public function nextExpNumber($uid):int{
+        return $this->taskRepository->nextExpNumber($uid);
+    }
+
+    public function find($uid, $id):array|null{
+        return $this->taskRepository->findById($uid, $id);
+    }
+
+    public function findByExpNumber($uid, $exp_number){
+        return $this->taskRepository->findByExpNumber($uid, $exp_number);
+    }
+
+    public function findByTitle($uid, $title){
+         return $this->taskRepository->findByTitle($uid, $title);
+    }
+
+    public function all($uid){
+        return $this->taskRepository->all($uid);
+    }
+
+    public function save($uid, $all){
+        if($all['id']<1){
+            $all['id']=null;
+        }
+        $task=new Task(
+            $all['id'],
+            $all['exp_number'],
+            $all['title'],
+            $all['description']??'',
+            $all['status']??false,
+            $all['source']??'',
+            $uid,
+            $all['created_at']??now(),
+            $all['updated_at']??now(),
+            $all['prints']??[]
+        );
+
+        return $this->taskRepository->save($task);
+    }
+
+    public function deleteOne($uid, $id){
+        $this->taskRepository->delete($uid, $id);
+    }
+    
+    public function deleteAll($uid){
+        $this->taskRepository->deleteAll($uid);
+    }
+
+    public function import($uid, $inputTasks){
+        $inputIds = array_map(fn($task)=>$task['id'], $inputTasks);
+        $tasks=$this->taskRepository->allByIds($uid, $inputIds);
+        $tasks=array_map(fn($task)=>$task->toArray(), $tasks);
+        $taskArray=[];
+        foreach($tasks as $task){
+            $taskArray[$task['id']]=$task;
+        }
+        foreach($inputTasks as $it){
+            $id=$it['id'];
+            if(isset($taskArray[$id])){
+                //comparing
+                $inputMTime=strtotime($it['updated_at']);
+                $taskMTime=strtotime($taskArray[$id]['updated_at']);
+                if($inputMTime<$taskMTime){
+                    //skip
+                    continue;
+                }elseif($inputMTime>$taskMTime){
+                    //update
+                    $this->save($uid, $it);
+                }
+            }else{
+            //insert
+            $this->save($uid, $it);
+            }
+        }
+       
+
+    }
+
+}
