@@ -33,7 +33,17 @@ class ImprintService{
             $all['task_id']  
         );
 
-        return $this->imprintRepository->save($print);
+        $savedPrint = $this->imprintRepository->save($print);
+        return new Imprint(
+            $savedPrint['id'],
+            $savedPrint['title'],
+            $savedPrint['description'] ?? '',
+            $savedPrint['photo'],
+            $savedPrint['date'],
+            $savedPrint['parents'],
+            $savedPrint['user_id'],
+            $savedPrint['task_id']
+        );
     }
 
     public function getUserPrints($uid){
@@ -46,7 +56,7 @@ class ImprintService{
     }
 
     public function delete($imprint){
-        return $this->imprintRepository->delete($imprint->getUserId(),$imprint->getId());
+        return $this->imprintRepository->delete(uid: $imprint->getUserId(), id: $imprint->getId());
     }
 
     public function deleteAll($uid)
