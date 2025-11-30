@@ -121,6 +121,7 @@ header h1{
     margin: 4px 2px;
     cursor: pointer;
     box-shadow: 1px 1px 5px #888888;
+    white-space:nowrap;
 }
 body {
     padding: 0;

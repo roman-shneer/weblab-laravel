@@ -85,7 +85,9 @@ export default {
     text-align: center;
 }
 @media only screen and (max-width: 600px) {        
-
+    .search_box{
+        margin-top:40px;
+    }
         .search-cell{
             display: block;
             text-align: left;   

@@ -41,22 +41,6 @@ body {
     margin: 0;
     background-color: #f2f2f2;
 }
-
-.btn {
-    background: #4CAF50;
-    /* Green */
-    border: none;
-    color: white;
-    padding: 3px 15px;
-    border-radius: 5px;
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 16px;
-    margin: 4px 2px;
-    cursor: pointer;
-    box-shadow: 1px 1px 5px #888888;
-}
 </style>
 <style scoped>
 

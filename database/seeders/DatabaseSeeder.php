@@ -14,6 +14,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call([
+            UserSeeder::class,
+            // You can add other seeders here if necessary
+        ]);
         $tasks = DB::connection('sqlite_backup')->select("select * from task");
         foreach ($tasks as $task) {
             Task::factory()->create([

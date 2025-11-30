@@ -146,9 +146,21 @@ class TaskRepository implements TaskRepositoryInterface {
                 $args[$key]=$task[$key];
             }
         }
-        return EloquentTask::updateOrCreate(
+        $t = EloquentTask::updateOrCreate(
             ['id' => $task['id']], // Finds an existing task by ID
             $args
+        );
+        return new Task(
+            $t->id,
+            $t->exp_number,
+            $t->title,
+            $t->description,
+            $t->status,
+            $t->source,
+            $t->user_id,
+            $t->created_at,
+            $t->updated_at,
+            $t->prints
         );
     }
 

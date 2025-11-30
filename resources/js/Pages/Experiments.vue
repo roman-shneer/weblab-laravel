@@ -240,7 +240,7 @@ export default {
                 <span class="message">{{ message }}</span>                
                 <button @click="addNewForm" class="btn new_btn">New experiment (Next Exp. Id: {{ max_id }})</button>    
             </div>
-            <div class="">
+            <div style="display:flex;margin-top:10px;">
                 <button class="btn" @click="exportMyData">Export</button>
                 <button class="btn" @click="showImport=!showImport">Import</button>
                 <input type="file" v-if="showImport" @change="importMyData"/>

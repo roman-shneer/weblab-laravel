@@ -34,11 +34,7 @@ class PrintsController extends Controller
       
         $all = $request->all();
         $user = $this->userService->getCurrectUser($request->user()->toArray());
-        //$user=Auth::user()->with('settings')->first()->toArray();
-        //$user['quota']=(int)(array_filter($user['settings'], fn($s)=>$s['setting_key']=='user_quota')[0]['setting_value'] ?? 0);
-
-        //unset($user['settings']);
-
+       
         $uid = $user['id'];
         if($all['photo']!=null){
             $imageToDelete=null;
@@ -50,10 +46,10 @@ class PrintsController extends Controller
                 }
 
             }
-            //$discUsage = $this->ImageService->assignDiscUsage($uid);
+           
             if (
                 $this->ImageService->validateQuotaAction(
-                    strlen($all['photo']),
+                    strlen(string: $all['photo']),
                     $this->ImageService->getFileSize($imageToDelete),
                     $user['used'],
                     $user['quota'] * 1024 * 1024
@@ -68,12 +64,7 @@ class PrintsController extends Controller
             
         }
         $this->ImprintService->save($uid, $all);
-        /*
-        if($all['id']>0){
-            $this->ImprintService->update($uid, $all);
-        }else{
-            $this->ImprintService->insert($uid, $all);
-        }            */
+       
         return json_encode([
             'result' => 'ok',
         ]);
@@ -125,7 +116,7 @@ class PrintsController extends Controller
             $importedSize = $user['used'];
             $skipped = 0;
             $skippedQuota = 0;
-            //$discUsage = $this->ImageService->assignDiscUsage($uid);
+          
             $ids = array_keys($input);
             foreach ($ids as $id) {
                 $photoSize = strlen($input[$id]['photo']);

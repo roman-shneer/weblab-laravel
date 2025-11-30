@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 use App\Domain\Imprint\ImprintService;
 use App\Domain\Imprint\Infrastructure\ImprintRepository;
+use App\Models\User;
 class PrintsTest extends TestCase
 {
     protected ImprintService $printsService;
@@ -14,11 +15,13 @@ class PrintsTest extends TestCase
     private $uid = 1000000;
     private $title1 = 'Test Print';
     private $title2 = 'Test Print Updated';
+
+    private $userModel;
     protected function setUp(): void
     {
         parent::setUp();
         $this->printsService = new ImprintService(new ImprintRepository);
-
+        $this->userModel = new User;
         $this->print = $this->printsService->save($this->uid, [
             "id" => 0,
             'title' => $this->title1,
@@ -76,5 +79,44 @@ class PrintsTest extends TestCase
             }
         }
         $this->assertFalse($found);
-    }   
+    }
+
+    public function test_permissions()
+    {
+
+        $user1 = $this->userModel->where('email', "test1@gmail.com")->first();
+        if ($user1 == null) {
+            $user1 = $this->userModel->create([
+                "name" => "Test1",
+                "email" => "test1@gmail.com",
+                "password" => bcrypt("123"),
+            ]);
+        }
+
+        $user2 = $this->userModel->where('email', "test2@gmail.com")->first();
+        if ($user2 == null) {
+            $user2 = $this->userModel->create([
+                "name" => "Test2",
+                "email" => "test2@gmail.com",
+                "password" => bcrypt("123"),
+            ]);
+        }
+
+        $print = $this->printsService->save($user1->id, [
+            'id' => 0,
+            'title' => $this->title1,
+            'description' => 'This is a test print content.',
+            'date' => now(),
+            'photo' => 'test_photo.jpg',
+            'parents' => 'parent1,parent2',
+            'task_id' => 0,
+        ]);
+
+        $prints = $this->printsService->getUserPrints(uid: $user2->id);
+        $this->assertCount(0, $prints);
+        $this->printsService->delete($print);
+        $user1->delete();
+        $user2->delete();
+
+    }
 }

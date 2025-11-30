@@ -38,7 +38,7 @@ class ExperimentsController extends Controller
     }
 
     public function save(Request $request){
-        echo "Before save " . Auth::id() . "";
+      
 
         $this->TaskService->save(Auth::id(), $request->all());
         return json_encode([
