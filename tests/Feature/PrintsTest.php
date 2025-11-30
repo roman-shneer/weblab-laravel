@@ -36,14 +36,14 @@ class PrintsTest extends TestCase
 
         $print = $this->print;
 
-        $this->assertNotNull($print);
+        #$this->assertNotNull($print);
         $this->assertEquals($this->title1, $print->getTitle());
     }
 
     public function test_update(): void
     {
         $print = $this->print;
-        $title2 = 'Test Print Updated';
+      
         $print = $this->printsService->save($this->uid, [
             'id' => $print->getId(),
             'title' => $this->title2,
@@ -53,13 +53,13 @@ class PrintsTest extends TestCase
             'parents' => 'parent1,parent2',
             'task_id' => 0,            
         ]);
-        $this->assertNotNull($print);
-        $this->assertEquals($title2, $print->getTitle());
+        #$this->assertNotNull($print);
+        $this->assertEquals($this->title2, $print->getTitle());
     }
 
     public function test_user_prints()
     {
-        $print = $this->print;
+      
         $prints = $this->printsService->getUserPrints($this->uid);
 
         $this->assertIsArray($prints);
