@@ -13,7 +13,7 @@ export default {
     props: {
 
         statuses: Array,
-    
+        role:string
     },
     data() {
        
@@ -227,7 +227,7 @@ export default {
 }
 </script>
 <template>
-    <Header title="WebLab - Experiments"></Header>
+    <Header title="WebLab - Experiments" :role="role"></Header>
     <div v-if="flashMessage.length > 0" class="flashMessage">{{ flashMessage }}</div>
     <div class="items-list">
         <SearchForm :statuses="statuses" :searchFormAttributes="searchFormAttributes" @search="search" />

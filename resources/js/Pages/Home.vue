@@ -4,7 +4,13 @@ import Header from '../components/Header.vue';
 <script lang="ts">
 
 export default {
-   
+    props:['role'],
+    data(){
+        console.log(this.role);
+        return {
+
+        };
+    },
 
     components: {
       
@@ -18,7 +24,7 @@ export default {
 }
 </script>
 <template>
-    <Header title="WebLab"></Header>
+    <Header title="WebLab" :role="role"></Header>
     <div class="main-div">
         <div class="sub-div">
             <h2><a href="/experiments">Experiments</a></h2>

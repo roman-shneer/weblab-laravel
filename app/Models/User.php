@@ -54,6 +54,11 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class);
     }
 
+    public function role_user()
+    {
+        return $this->belongsTo(RoleUser::class, 'id', 'user_id');
+    }
+
     public function settings(){
         return $this->hasMany(Setting::class);
     }

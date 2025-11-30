@@ -7,7 +7,7 @@ import axiosPro from '../libraries/axiosPro';
 import {divId, removeLines} from '../libraries/lines';
 </script>
 <template>
-   <Header title="WebLab - Prints"></Header>
+   <Header title="WebLab - Prints" :role="role"></Header>
    <div v-if="flashMessage.length > 0" class="flashMessage">{{ flashMessage }}</div>
    <div class="prints-container">
     <div>
@@ -49,7 +49,7 @@ import {divId, removeLines} from '../libraries/lines';
 //import {useTemplateRef} from 'vue';
 import {downloadData, importData} from '../libraries/myData.ts';
 export default {
-    props:['error'],
+    props:['error',"role"],
     data() {
         console.log('error',this.error);
         return {

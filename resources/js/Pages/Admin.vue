@@ -4,7 +4,7 @@ import axiosPro from '../libraries/axiosPro';
 import {renderDate} from '../libraries/myDate';
 </script>
 <template>
-    <Header title="WebLab - Admin"></Header>
+    <Header title="WebLab - Admin" :role="role"></Header>
     <h1>Admin</h1>
     <div v-if="editUser!=null" class="edit-form">
         <div style="text-align:right">
@@ -87,6 +87,7 @@ import {renderDate} from '../libraries/myDate';
 <script lang="ts">
 export default {
     name:'Admin',
+    props:['role'],
     data(){
         return {
             users:[],

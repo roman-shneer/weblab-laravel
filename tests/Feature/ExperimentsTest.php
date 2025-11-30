@@ -131,7 +131,7 @@ class ExperimentsTest extends TestCase
 
         $task = $this->TaskService->save($user1->id, [
             'id' => -1,
-            'exp_number' => $$this->TaskService->nextExpNumber($user1->id),
+            'exp_number' => $this->TaskService->nextExpNumber($user1->id),
             'title' => 'Test Experiment',
             'description' => 'This is a test experiment',
             'status' => 0,

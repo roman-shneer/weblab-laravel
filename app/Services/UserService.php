@@ -75,5 +75,12 @@ final class UserService
         #$size = number_format($discUsage['size'] / (1024 * 1024), 2);
     }
 
+    static function getRole(): string
+    {
+        $user = Auth::user()->with(relations: 'role_user.role')->where('id', Auth::id())->first()->toArray();
+        $roleName = $user['role_user']['role']['name'] ?? 'Default Role';
+        return $roleName;
+    }
+
 }
 ?>

@@ -14,6 +14,9 @@ const dataDecryptedOffClass = "red";
             <span class="header-right">
                 <a href="/experiments" class="reg_link">Experiments</a>&nbsp;|&nbsp;
                 <a href="/prints" class="reg_link" >Prints</a>&nbsp;|&nbsp;
+                <span v-if="role=='admin'">
+                    <a href="/admin" class="reg_link" >Users</a>&nbsp;|&nbsp;
+                </span>
                 <a href="#" class="reg_link" @click="axiosPro.logout">Logout</a>
             </span>                  
         </div>        
@@ -23,8 +26,9 @@ const dataDecryptedOffClass = "red";
 <script lang="ts">
 
 export default {
-    props: ['title'],
+    props: ['title','role'],
     data() {
+        console.log("header", this.role);
         return {
             'showPassForm': false,
             'showNavigator': false,
