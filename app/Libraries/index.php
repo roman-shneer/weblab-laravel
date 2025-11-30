@@ -1,0 +1,2 @@
+<?php
+die("No access");
