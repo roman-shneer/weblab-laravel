@@ -10,13 +10,9 @@ import {renderDate, renderTime} from '../libraries/myDate';
 <script lang="ts">
 import {downloadData, importData} from '../libraries/myData.ts';
 export default {
-    props: {
-
-        statuses: Array,
-        role:string
-    },
-    data() {
-       
+    props:['statuses','role'],
+ 
+    data() {        
         return {
             max_id: 0,
             items: [] as Array<{ id: number;[key: string]: any }>,
