@@ -59,7 +59,7 @@ async function run() {
             }),
             updated: new Date().toISOString().slice(0, 19).replace('T', ' ')
         });*/
-        console.log("Suggestions added!", result1);     
+        //console.log("Suggestions added!", result1);     
 
     } finally {
         // Close the connection
