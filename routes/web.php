@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Services\UserService;
 
+
 //main page
 Route::get('/', function () {  
     return Inertia\Inertia::render('Welcome');
@@ -29,22 +30,24 @@ Route::group(['middleware' => ['auth']], function () {
         ]);
     });
 
-    Route::get('/prints', function () {
+    Route::get('/prints', function (Request $request) {
         return Inertia\Inertia::render('Prints', ['role' => UserService::getRole()]);
     });
 });
 
+#\Spatie\Permission\Middleware\RoleMiddleware::using(role: 'admin')
+Route::group(['middleware' => ['auth', 'admin.requests']], function () {
+    #echo "middleware ok<hr>";
 
-Route::group(['middleware' => [\Spatie\Permission\Middleware\RoleMiddleware::using('admin'), 'auth']], function () {
-    Route::get('/admin', function () {
-        return Inertia\Inertia::render('Admin', ['role' => UserService::getRole()]);
+    Route::get('/admin_users', function (Request $request) {
+        #echo "Inside route";
+        return Inertia\Inertia::render('Admin', [
+            'role' => 'admin'
+            #'role' => UserService::getRole()
+        ]);
     });
 });
-
 Auth::routes();
-
-
-
 
 
 require_once "api.php";

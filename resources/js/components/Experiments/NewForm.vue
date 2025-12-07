@@ -142,7 +142,7 @@ export default {
         
         changeActiveSubitem(id) {             
             this.state = this.subitems.find((item) => item.id == id);
-            const t=this.state.created_at.split('T');
+            const t=this.state.created_at.split(' ');
             this.state.date = t[0];
             this.state.time = t[1].substr(0,5);            
         },

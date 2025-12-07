@@ -15,18 +15,19 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        //
-        $this->userModel->create([
-            "name"=> "Test1",
-            "email"=> "test1@gmail.com",
-            "password"=> bcrypt("123"),
-        ]);
 
+        $conn = new \mysqli('127.0.0.1', 'root', 'root', 'weblab');
 
-        $this->userModel->create([
-            "name" => "Test2",
-            "email" => "test2@gmail.com",
-            "password" => bcrypt("123"),
-        ]);
+        $result = $conn->query("SELECT * FROM users");
+        foreach ($result->fetch_all(MYSQLI_ASSOC) as $row) {
+            $this->userModel->create([
+                "name" => $row['name'],
+                "email" => $row['email'],
+                "password" => $row['password'],
+                'old_id' => $row['id'],
+            ]);
+
+        }
+        
     }
 }

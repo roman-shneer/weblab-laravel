@@ -19,13 +19,13 @@ class TaskService
         $title=$args['title'] ?? null;
         $status=$args['status'] ?? null;
         $source=$args['source'] ?? null;
-        $date=$args['date'] ?? null;       
+        $date = $args['date'] ?? null;
         return $this->taskRepository->aggregated(
-            $uid, 
-            $exp_number, 
-            $title, 
-            $status, 
-            $source, 
+            $uid,
+            $exp_number,
+            $title,
+            $status,
+            $source,
             $date
         );
     }
@@ -39,7 +39,14 @@ class TaskService
     }
 
     public function findByExpNumber($uid, $exp_number){
-        return $this->taskRepository->findByExpNumber($uid, $exp_number);
+        $data = $this->taskRepository->findByExpNumber($uid, $exp_number);
+        $data = array_map(function ($task) {
+            $task = $task->toArray();
+            $task['created_at'] = $task['created_at']->toDateTime()->format('Y-m-d H:i:s');
+            $task['updated_at'] = $task['updated_at']->toDateTime()->format('Y-m-d H:i:s');
+            return $task;
+        }, $data);
+        return $data;
     }
 
     public function findByTitle($uid, $title){
@@ -54,6 +61,7 @@ class TaskService
         if($all['id']<1){
             $all['id']=null;
         }
+       
         $task=new Task(
             $all['id'],
             $all['exp_number'],

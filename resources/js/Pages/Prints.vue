@@ -24,7 +24,7 @@ import {divId, removeLines} from '../libraries/lines';
         </span>
     </div>
     <div>
-        <button @click="showForm = true" class="btn">Add New Print</button>
+        <button @click="showForm = true;editItem={};" class="btn">Add New Print</button>
         <span style="display:inline-box;float:right;">
             <button class="btn" @click="exportData">Export</button>
             <button class="btn" @click="initImport">Import</button>
@@ -51,7 +51,7 @@ import {downloadData, importData} from '../libraries/myData.ts';
 export default {
     props:['error',"role"],
     data() {
-        console.log('error',this.error);
+        console.log('error',this.role);
         return {
             showForm:false,
             editItem:{},
@@ -195,7 +195,8 @@ export default {
                 const u=new URL(image.src);
                 const fileName=u.pathname.split('/').pop();
                 const ext=fileName.split('.').pop();                     
-                item.photo=canvas.toDataURL(`image/${ext}`);
+                item.photo=canvas.toDataURL(`image/${ext}`);                
+                console.log(item);
                 items.push(item);
             }
 
@@ -211,9 +212,11 @@ export default {
             }
         },
 
-        onEditItem(id:number, parent:number=0) {           
-            if(id>0){
+        onEditItem(id:number, parent:number=0) {      
+           
+            if(id!=0){
                 this.editItem = this.items.find(item => item.id === id);
+                 console.log('editItem',id,this.editItem);     
             }else{
                 this.editItem = {
                     id:0,

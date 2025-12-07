@@ -12,13 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tasks', function (Blueprint $table) {
-            $table->id();
+            #$table->increments('id');
             $table->integer('exp_number');
             $table->string('title');
             $table->string('description');
             $table->string('status');
             $table->string('source');
-            $table->integer('user_id');
+            $table->string('user_id');
             $table->timestamps();
         });
     }

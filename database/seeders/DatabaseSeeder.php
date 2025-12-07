@@ -2,11 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Support\Facades\DB;
-use App\Models\Task;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-
+use Illuminate\Support\Facades\DB;
 class DatabaseSeeder extends Seeder
 {
     /**
@@ -14,22 +11,46 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $oldMysql = new \mysqli('127.0.0.1', 'root', 'root', 'weblab');
+
+
+        $migrateTable = function ($table) use ($oldMysql) {
+            echo "Migrating table: $table\n";
+
+            #$collection = $clientMongo->weblab->$table;
+            $collection = DB::connection("mongodb")->table($table);
+
+
+            #$collection->deleteMany([]); // This deletes all documents
+            $sql = "SELECT * FROM $table";
+            $result = $oldMysql->query($sql);
+            foreach ($result->fetch_all(MYSQLI_ASSOC) as $row) {
+
+                $collection->insert($row);
+
+            }
+            echo "Migrated " . $result->num_rows . " records to $table collection.\n";
+
+        };
         $this->call([
             UserSeeder::class,
+            PrintsSeeder::class,
+            TaskSeeder::class,
+            SettingsSeeder::class,
+            RoleUserSeeder::class,
+            RolesSeeder::class
             // You can add other seeders here if necessary
         ]);
-        $tasks = DB::connection('sqlite_backup')->select("select * from task");
-        foreach ($tasks as $task) {
-            Task::factory()->create([
-                'id' => $task->id,
-                'exp_number' => $task->exp_number,
-                'title' => $task->title,
-                'description' => $task->description,                
-                'status' => $task->status,
-                'source' => $task->source,
-                'created_at' => $task->date,
-                'updated_at' => $task->date,
-            ]);
+
+        $result = $oldMysql->query("SHOW TABLES");
+        if ($result->num_rows > 0) {
+
+            while ($row = $result->fetch_assoc()) {
+                if (in_array($row['Tables_in_weblab'], ['users', 'prints', 'tasks', 'settings', 'role_user', 'roles'])) {
+                    continue;
+                }
+                $migrateTable($row['Tables_in_weblab']);
+            }
         }
     }
 }

@@ -3,15 +3,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+#use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
-
+use MongoDB\Laravel\Eloquent\Model;
 class Prints extends Model
 {
     use HasFactory, Notifiable;
     protected $table = 'prints';
-    protected $connection = 'mysql';
+    protected $connection = 'mongodb';
     public $timestamps = false;
     /**
      * The attributes that are mass assignable.

@@ -4,12 +4,23 @@ use App\Domain\Task\TaskRepositoryInterface;
 use App\Models\Task as EloquentTask;
 use App\Domain\Task\Task;
 use Illuminate\Support\Facades\DB;
-
+use MongoDB\Builder\Expression;
+use MongoDB\Builder\Accumulator;
+use MongoDB\Builder\Type\Sort;
+use MongoDB\Builder\Query;
+use Carbon\Carbon;
+use MongoDB\BSON\ObjectId;
+use MongoDB\Builder\Stage;
 class TaskRepository implements TaskRepositoryInterface {
 
-    public function findById(int $uid, int $id):Task|null{
+    public function __construct()
+    {
+    }
+
+    public function findById(string $uid, string $id): Task|null
+    {
         $taskModel=EloquentTask::with('prints')
-        ->where('user_id', $uid)
+            ->where('user_id', new ObjectId($uid))
         ->where('id', $id)
         ->first();
         if($taskModel==null){
@@ -52,9 +63,11 @@ class TaskRepository implements TaskRepositoryInterface {
     }
 
 
-    public function findByExpNumber(int $uid, int $expNumber):array{
+    public function findByExpNumber(string $uid, string $expNumber): array
+    {
+
         $tasks=EloquentTask::with('prints')
-            ->where('user_id', $uid)
+            ->where('user_id', new ObjectId($uid))
             ->where('exp_number', $expNumber)
             ->orderBy('created_at', 'DESC')->get();
        
@@ -62,9 +75,10 @@ class TaskRepository implements TaskRepositoryInterface {
         return $taskModels;
     }
 
-    public function findByTitle(int $uid, string $title):array{
+    public function findByTitle(string $uid, string $title): array
+    {
         $tasks=EloquentTask::with('prints')
-            ->where('user_id', $uid)
+            ->where('user_id', new ObjectId($uid))
             ->where('title', $title)
             ->orderBy('created_at', 'DESC')->get();
         
@@ -72,56 +86,136 @@ class TaskRepository implements TaskRepositoryInterface {
         return $taskModels;
     }
 
-    public function all(int $uid):array{
-        $tasks=EloquentTask::with('prints')->where('user_id', $uid)->get();
+    public function all(string $uid): array
+    {
+        #$tasks = EloquentTask::with('prints')
+        $tasks = EloquentTask::where('user_id', new ObjectId($uid))
+            ->get();
+
+        $taskModels = $this->tasksToModels($tasks);
+
+        return $taskModels;
+    }
+
+    public function allByIds(string $uid, array $ids): array
+    {
+        $tasks = EloquentTask::with('prints')
+            ->where('user_id', new ObjectId($uid))
+            ->whereIn('id', $ids)->get();
         $taskModels=$this->tasksToModels($tasks);    
         return $taskModels;
     }
 
-    public function allByIds(int $uid ,array $ids):array{
-        $tasks=EloquentTask::with('prints')->where('user_id', $uid)->whereIn('id',$ids)->get();
-        $taskModels=$this->tasksToModels($tasks);    
-        return $taskModels;
-    }
 
-    public function aggregated($uid, $exp_number=null, $title=null, $status=null, $source=null, $date=null):array{
-       
-      
-        $query=EloquentTask::select(
-        
-            'exp_number',
-            DB::raw('CAST(max(created_at) AS DATETIME) as datetime'),
-            DB::raw('count(id) as amount'),
-            DB::raw('SUBSTRING_INDEX(GROUP_CONCAT(title ORDER BY created_at DESC SEPARATOR  "|"),"|",1) as title'),
-            DB::raw('SUBSTRING_INDEX(GROUP_CONCAT(status ORDER BY created_at DESC SEPARATOR "|"),"|",1) as status'),
-            DB::raw('SUBSTRING_INDEX(GROUP_CONCAT(source ORDER BY created_at DESC SEPARATOR  "|"),"|",1) as source'),
-            DB::raw('SUBSTRING_INDEX(GROUP_CONCAT(description ORDER BY created_at DESC SEPARATOR  "|"),"|",1) as description'),
-            DB::raw('GROUP_CONCAT(DISTINCT DATE(created_at) ORDER BY created_at DESC) as dates')
-           # DB::raw('MAX(created_at) as max_created_at')
+
+
+    public function aggregated(string $uid, $exp_number = null, $title = null, $status = null, $source = null, $date = null): array
+    {
+        $havingWheres = [Query::query(amount: Query::gt(0))];
+        $wheres = [
+            Query::query(user_id: Query::eq(new ObjectId($uid)))
+        ];
+
+
+        if ($exp_number != null) {
+            $wheres[] = Query::query(exp_number: Query::eq((string) $exp_number));
+
+        }
+
+
+
+        if ($title != null) {
+
+            $wheres[] = Query::query(title: Query::regex($title));
+            #$havingWheres[] = Query::query(title: Query::regex($title));
+
+
+        }
+        if ($status != null && $status != 0) {
+
+            #$query->having('status', $status);
+            #$wheres[] = Query::query(status: Query::eq((int) $status));
+            $havingWheres[] = Query::query(status: Query::eq((int) $status));
+        }
+        if ($source != null) {
+            #$wheres[] = Query::query(source: Query::eq($source));
+            $havingWheres[] = Query::query(source: Query::eq((string) $source));
+
+        }
+        if ($date != null) {
+            $havingWheres[] = Query::query(countDates: Query::gt(0));
+        }
+
+        $pipeline = EloquentTask::aggregate()
+            ->match(
+                Query::and(
+                    ...$wheres
+                )
             )
-            ->where('user_id', $uid);
 
-        if  ($exp_number!=null) {
-            $query->where('exp_number', $exp_number);
-        }
-        if ($title!=null) {
-            $query->having('title','LIKE', "%" .$title . "%");
-        }       
-        if  ($status!=null) {           
-            $query->having('status', $status);
-        }
-        if  ($source!=null) {
-            $query->having('source', $source);
-        }
-        if ($date!=null) {
-            $query->having('dates', 'LIKE', "%" . $date . "%");
-        }
-        $tasks = $query->groupBy('exp_number')->orderBy('datetime', 'DESC')->get()->toArray();        
-        return $tasks;
+            ->group(
+                _id: Expression::fieldPath('exp_number'),
+                amount: Accumulator::count(),
+                datetime: Accumulator::max(Expression::fieldPath('created_at')),
+                title: Accumulator::last(Expression::fieldPath('title')),
+                description: Accumulator::last(Expression::fieldPath('description')),
+                status: Accumulator::last(Expression::fieldPath('status')),
+                source: Accumulator::last(Expression::fieldPath('source')),
+
+                dates: Accumulator::push(
+                    Expression::cond(
+                        if: Expression::eq(
+                            Expression::dateToString(Expression::dateFieldPath('created_at'), Expression::literal('%Y-%m-%d')),
+                            Expression::literal($date)
+                        ),
+                        then: Expression::dateToString(Expression::dateFieldPath('created_at'), Expression::literal('%Y-%m-%d')),
+                        else: '$$REMOVE'
+                    )
+                )
+            )
+            ->addFields(
+                countDates: Expression::size(Expression::fieldPath('dates'))
+            )
+            ->match(
+                Query::and(
+                    ...$havingWheres // Use the conditions that filter the *aggregated* fields
+                )
+            )
+            ->sort(datetime: Sort::Desc);
+
+        $resultsCollection = $pipeline->get();
+
+        #print_r($wheres);
+        #print_r($havingWheres);
+        $formattedResults = $resultsCollection->map(function ($item) {
+            // $item->datetime is the MongoDB\BSON\UTCDateTime object
+
+            // 1. Convert the BSON UTCDateTime object to a standard PHP DateTime object
+            $dateTimeObject = $item['datetime']->toDateTime();
+
+            // 2. Wrap the standard DateTime object in Carbon
+            $carbonInstance = Carbon::instance($dateTimeObject);
+
+            // 3. Add the formatted date to the item array/object
+            $item['datetime'] = $carbonInstance->format('Y-m-d');
+            /*
+            foreach ($item['dates'] as $key => $value) {
+                $dateTimeObject = $value->toDateTime();
+                $carbonInstance = Carbon::instance($dateTimeObject);
+                $item['dates'][$key] = $carbonInstance->format('Y-m-d');
+            }*/
+
+            $item['exp_number'] = $item['_id'];
+            unset($item['_id']);
+
+            return $item;
+        });
+        return $formattedResults->toArray();
+
     }
 
     public function nextExpNumber($uid):int{
-        $max_id = EloquentTask::where('user_id', $uid)->max('exp_number');
+        $max_id = EloquentTask::where('user_id', new ObjectId($uid))->max('exp_number');
         
         if ($max_id == null) {
             $max_id = 0;
@@ -136,6 +230,7 @@ class TaskRepository implements TaskRepositoryInterface {
         // Use Eloquent's updateOrCreate method for saving or updating the task  
         
         $task=$task->toArray();
+       
         $args=[];
 
         $keys=[
@@ -146,10 +241,13 @@ class TaskRepository implements TaskRepositoryInterface {
                 $args[$key]=$task[$key];
             }
         }
+        $args['user_id'] = new ObjectId($args['user_id']);
+
         $t = EloquentTask::updateOrCreate(
-            ['id' => $task['id']], // Finds an existing task by ID
+            ['id' => new ObjectId($task['id'])], // Finds an existing task by ID
             $args
         );
+       
         return new Task(
             $t->id,
             $t->exp_number,
@@ -164,11 +262,16 @@ class TaskRepository implements TaskRepositoryInterface {
         );
     }
 
-    public function delete($uid, $id):void{
-        EloquentTask::where('user_id', $uid)->where('id', $id)->delete();        
+    public function delete(string $uid, string $id): void
+    {
+        EloquentTask::where('user_id', new ObjectId($uid))
+            ->where('id', $id)
+            ->delete();
     }
 
-    public function deleteAll($uid):void{
-        EloquentTask::where('user_id', $uid)->delete();
+    public function deleteAll(string $uid): void
+    {
+        EloquentTask::where('user_id', new ObjectId($uid))
+            ->delete();
     }  
 }

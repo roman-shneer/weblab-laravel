@@ -15,7 +15,7 @@ const dataDecryptedOffClass = "red";
                 <a href="/experiments" class="reg_link">Experiments</a>&nbsp;|&nbsp;
                 <a href="/prints" class="reg_link" >Prints</a>&nbsp;|&nbsp;
                 <span v-if="role=='admin'">
-                    <a href="/admin" class="reg_link" >Users</a>&nbsp;|&nbsp;
+                    <a href="/admin_users" class="reg_link" >Users</a>&nbsp;|&nbsp;
                 </span>
                 <a href="#" class="reg_link" @click="axiosPro.logout">Logout</a>
             </span>                  

@@ -12,7 +12,7 @@ class PrintsTest extends TestCase
 {
     protected ImprintService $printsService;
     private $print;
-    private $uid = 1000000;
+    private $uid = 0;
     private $title1 = 'Test Print';
     private $title2 = 'Test Print Updated';
 
@@ -22,6 +22,9 @@ class PrintsTest extends TestCase
         parent::setUp();
         $this->printsService = new ImprintService(new ImprintRepository);
         $this->userModel = new User;
+        $user1 = User::where('email', "test1@gmail.com")->first();
+        $this->uid = $user1->id;
+
         $this->print = $this->printsService->save($this->uid, [
             "id" => 0,
             'title' => $this->title1,
@@ -115,8 +118,8 @@ class PrintsTest extends TestCase
         $prints = $this->printsService->getUserPrints(uid: $user2->id);
         $this->assertCount(0, $prints);
         $this->printsService->delete($print);
-        $user1->delete();
-        $user2->delete();
+        #$user1->delete();
+        #$user2->delete();
 
     }
 }

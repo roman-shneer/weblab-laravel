@@ -6,91 +6,104 @@ use Tests\TestCase;
 use App\Domain\Task\TaskService;
 use App\Domain\Task\Infrastructure\TaskRepository;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 class ExperimentsTest extends TestCase
 {
     protected TaskService $TaskService;
     private User $userModel;
+    private $uid = "1";
     protected function setUp(): void
     {
         parent::setUp();
         $TaskRepository = new TaskRepository;
         $this->TaskService = new TaskService($TaskRepository);
         $this->userModel = new User;
+        $user1 = User::where('email', "test1@gmail.com")->first();
+        $this->uid = $user1->id;
+
     }
-
-
-    public function test_aggregatedByExpNumber(): void
-    {
-        $tasks = $this->TaskService->aggregatedByExpNumber(1, []);
-        $this->assertIsArray($tasks);
-    }
-
-    public function test_aggregatedByExpNumber_title(): void
-    {
-        $tasks = $this->TaskService->aggregatedByExpNumber(1, ['title' => 'CM']);
-        $this->assertTrue($tasks[0]['title'] == 'CM');
-    }
-
-    public function test_aggregatedByExpNumber_status_1(): void
-    {
-        $tasks = $this->TaskService->aggregatedByExpNumber(1, ['status' => 1]);
-        $statuses = array_map(fn($t) => $t['status'], $tasks);
-        $statuses = array_unique($statuses);
-        $this->assertTrue($statuses[0] == 1);
-    }
-
-    public function test_nextExpNumber(): void
-    {
-        $num = $this->TaskService->nextExpNumber(1);
-        $this->assertTrue($num >= 0);
-    }
-
-    public function test_findByExpNumber(): void
-    {
-        $tasks = $this->TaskService->findByExpNumber(1, 1);
-        $this->assertIsArray($tasks);
-    }
-    /*
-        public function test_find(): void
-        {
-            $tasks=$this->TaskService->find(1, 1);
-            print_r($tasks);
-            $this->assertIsArray($tasks);
-        }
-    */
-
-    public function test_all(): void
-    {
-        $tasks = $this->TaskService->all(1);
-        $this->assertIsArray($tasks);
-    }
-
 
     public function test_insert(): void
     {
-        $new_exp_number = $this->TaskService->nextExpNumber(1);
 
-        $task = $this->TaskService->save(1, [
+
+        $new_exp_number = $this->TaskService->nextExpNumber($this->uid);
+
+        $task = $this->TaskService->save($this->uid, [
             'id' => -1,
             'exp_number' => $new_exp_number,
             'title' => 'Test Experiment',
             'description' => 'This is a test experiment',
-            'status' => 0,
+            'status' => 1,
             'source' => 'unit_test',
             'created_at' => now(),
         ]);
 
 
-
-        #$this->assertNotNull($task);
         $this->assertEquals('Test Experiment', $task->getTitle());
     }
 
+    public function test_aggregatedByExpNumber(): void
+    {
+        $tasks = $this->TaskService->aggregatedByExpNumber($this->uid, []);
+        $this->assertIsArray($tasks);
+    }
+
+    public function test_aggregatedByExpNumber_title(): void
+    {
+
+        $tasks = $this->TaskService->aggregatedByExpNumber($this->uid, ['title' => 'Test Experiment']);
+
+        $this->assertTrue($tasks[0]['title'] == 'Test Experiment');
+    }
+
+    public function test_aggregatedByExpNumber_status_1(): void
+    {
+        $tasks = $this->TaskService->aggregatedByExpNumber($this->uid, ['status' => 1]);
+        $statuses = array_map(fn($t) => $t['status'], $tasks);
+        $statuses = array_unique($statuses);
+        $this->assertTrue($statuses[0] == 1);
+    }
+
+
+    public function test_aggregatedByExpNumber_date(): void
+    {
+        $tasks = $this->TaskService->aggregatedByExpNumber($this->uid, ['date' => date('Y-m-d')]);
+        $this->assertTrue($tasks[0]['title'] == "Test Experiment");
+    }
+
+    public function test_aggregatedByExpNumber_source(): void
+    {
+        $tasks = $this->TaskService->aggregatedByExpNumber($this->uid, ['source' => 'unit_test']);
+        $this->assertTrue($tasks[0]['title'] == "Test Experiment");
+    }
+
+    public function test_nextExpNumber(): void
+    {
+        $num = $this->TaskService->nextExpNumber($this->uid);
+        $this->assertTrue($num >= 0);
+    }
+
+    public function test_findByExpNumber(): void
+    {
+        $tasks = $this->TaskService->findByExpNumber($this->uid, 1);
+        $this->assertIsArray($tasks);
+    }
+   
+
+    public function test_all(): void
+    {
+        $tasks = $this->TaskService->all($this->uid);
+        $this->assertIsArray($tasks);
+    }
+
+
+
     public function test_update(): void
     {
-        $taskTest = $this->TaskService->findByTitle(1, 'Test Experiment')[0]->toArray();
+        $taskTest = $this->TaskService->findByTitle($this->uid, 'Test Experiment')[0]->toArray();
 
-        $task = $this->TaskService->save(1, [
+        $task = $this->TaskService->save($this->uid, [
             'id' => $taskTest['id'],
             'exp_number' => $taskTest['exp_number'],
             'title' => 'Updated Experiment',
@@ -100,21 +113,26 @@ class ExperimentsTest extends TestCase
     }
     public function test_delete(): void
     {
-        $taskTest = $this->TaskService->findByTitle(1, 'Updated Experiment')[0]->toArray();
-        $this->TaskService->deleteOne(1, $taskTest['id']);
-        $task = $this->TaskService->find(1, $taskTest['id']);
+        $taskTest = $this->TaskService->findByTitle($this->uid, 'Updated Experiment')[0]->toArray();
+
+        $this->TaskService->deleteOne($this->uid, id: $taskTest['id']);
+        $task = $this->TaskService->find($this->uid, $taskTest['id']);
         $this->assertNull($task);
     }
 
     public function test_permissions()
     {
-        $user1 = $this->userModel->where('email', "test1@gmail.com")->first();
+
+        $user1 = User::where('email', "test1@gmail.com")->first();
+
+
         if ($user1 == null) {
             $user1 = $this->userModel->create([
                 "name" => "Test1",
                 "email" => "test1@gmail.com",
                 "password" => bcrypt("123"),
             ]);
+            
         }
 
         $user2 = $this->userModel->where('email', "test2@gmail.com")->first();
@@ -139,10 +157,15 @@ class ExperimentsTest extends TestCase
             'created_at' => now(),
         ]);
         $tasks = $this->TaskService->all($user2->id);
+
+        $this->assertCount(0, $tasks);
+    }
+
+    public function test_deleteAll()
+    {
+        $this->TaskService->deleteAll($this->uid);
+        $tasks = $this->TaskService->all($this->uid);
         $this->assertCount(0, $tasks);
 
-        $this->TaskService->deleteOne($user1->id, $task->getId());
-        $user1->delete();
-        $user2->delete();
     }
 }

@@ -19,7 +19,7 @@ import {renderDate} from "../../libraries/myDate";
             <div class="image-container">
               <img :src="item.photo" class="item-photo" :title="item.description"/>
             </div>
-            <div>({{ item.id }}) {{ item.title }}</div>
+            <div>{{ item.title }}</div>
             <div>
               <small>{{ item.date.split("-").reverse().join("-") }}</small>
             </div>
@@ -79,10 +79,10 @@ const mousePositions = { x: 0, y: 0 };
 let intval = null;
 export default {
   props: ["items", "theParent"],
-  data() {    
-    const ids=this.items.map(s=>s.id);
+  data() {        
+    const ids=this.items.map(s=>s.id);    
     return {
-      itemsToRender: this.items.filter((i: any) => i.parents == this.theParent || (this.theParent==0 && ids.includes(parseInt(i.parents)) == false)),
+      itemsToRender: this.items.filter((i: any) => i.parents == this.theParent || (this.theParent==0 && ids.includes(i.parents) == false)),
       showActionsMenu: 0,
     };
   },
@@ -144,7 +144,8 @@ export default {
       //this.removeLines();
       const box = gettreeBox();
       await this.$nextTick();
-      if (this.theParent > 0) {
+      
+      if (this.theParent != "0") {
         const div1 = document.getElementById(divId(this.theParent));
         for (const c of this.itemsToRender.map((i) => i.id)) {
           box.append(connectDivs(div1, document.getElementById(divId(c))));

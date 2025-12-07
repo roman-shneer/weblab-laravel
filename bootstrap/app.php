@@ -3,8 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-#use App\Http\Middleware\Admin;
-
+use App\Http\Middleware\AdminRequests;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
@@ -19,15 +18,16 @@ return Application::configure(basePath: dirname(__DIR__))
     );
      
     })
-    /*
+  
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            'admin.requests' => AdminRequests::class,
         ]);
-        $middleware->append(Admin::class);
-    })*/
+        #  $middleware->append(AdminRequests::class);
+    })
     ->withExceptions(function (Exceptions $exceptions) {
         //
     })->create();

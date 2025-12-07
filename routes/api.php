@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ExperimentsController;
 use App\Http\Controllers\PrintsController;
 use App\Http\Controllers\AdminController;
+use Illuminate\Support\Facades\DB;
 
 Route::group(['middleware' => ['auth']], function () { 
     //request - grouped tasks per exp_number
@@ -43,7 +44,7 @@ Route::group(['middleware' => ['auth']], function () {
 });
 
 
-Route::group(['middleware' => [\Spatie\Permission\Middleware\RoleMiddleware::using('admin'), 'auth']], function () { 
+Route::group(['middleware' => ['auth', 'admin.requests']], function () {
 
     Route::post('/api/users',[AdminController::class, 'getUsers'])->name('admin.getUsers');
     Route::post('/api/admin_user_save',[AdminController::class, 'saveUser'])->name('admin.saveUser');

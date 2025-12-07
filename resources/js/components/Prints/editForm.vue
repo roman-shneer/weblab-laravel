@@ -28,7 +28,7 @@ import axiosPro from '../../libraries/axiosPro';
         </div>
         <div>
             <label>Parent</label>
-            <input type="number" name="parents" v-model="parents" class="form-input"  />
+            <input type="text" name="parents" v-model="parents" class="form-input"  />
         </div>
         <div class="buttons-div">
             <button @click="save" className="edit-btn">Save</button>
@@ -45,7 +45,7 @@ export default {
     props: ['editItem','quota'],
     data() {
         const editItem = this.editItem || {};
-        
+        console.log("editForm.vue editItem:",editItem.parents);
         return {
             title:editItem.title || '',
             description:editItem.description || '',

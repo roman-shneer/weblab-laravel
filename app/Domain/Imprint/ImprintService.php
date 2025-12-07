@@ -3,6 +3,7 @@ namespace App\Domain\Imprint;
 use App\Domain\Imprint\Infrastructure\ImprintRepository;
 use App\Domain\Imprint\Imprint;
 
+
 class ImprintService{
     private $imprintRepository;
 
@@ -13,7 +14,8 @@ class ImprintService{
     }
 
 
-    public function getUserPrint(int $uid, int $id){
+    public function getUserPrint(string $uid, string $id)
+    {
         return $this->imprintRepository->getUserPrint($uid, $id);
     }
 
@@ -32,7 +34,7 @@ class ImprintService{
             $uid,
             $all['task_id']  
         );
-
+       
         $savedPrint = $this->imprintRepository->save($print);
         return new Imprint(
             $savedPrint['id'],

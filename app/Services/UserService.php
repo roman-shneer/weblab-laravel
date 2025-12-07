@@ -2,9 +2,11 @@
 
 namespace App\Services;
 use App\Models\User;
+use App\Models\RoleUser;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Auth;
 use App\Services\ImageService;
+use MongoDB\BSON\ObjectId;
 final class UserService
 {
     private $quotaKey="user_quota";
@@ -20,11 +22,13 @@ final class UserService
         
     }
 
-    public function getAll(){
-        $users=User::with('settings')->select()->get();
-        foreach($users as $user){
-            $user->getRoleNames();
-        }
+    public function getAll()
+    {
+        $users = User::with('settings', 'role_user.roles')->select()->get();
+        #dd($users->toArray());
+        #foreach($users as $user){
+        #    $user->getRoleNames();
+        #}
         
         return $users;
     }
@@ -79,10 +83,9 @@ final class UserService
 
     static function getRole(): string
     {
-        
-        $user = Auth::user()->with(relations: 'role_user.role')->where('id', Auth::id())->first()->toArray();
-        $roleName = $user['role_user']['role']['name'] ?? 'Default Role';
-        return $roleName;
+        $roles = RoleUser::with('roles')->where('user_id', Auth::id())->get()->toArray(); // Adjust based on your DB structure
+        #dd($roles);
+        return $roles[0]['roles']['name'] ?? 'Default role';
     }
 
 }

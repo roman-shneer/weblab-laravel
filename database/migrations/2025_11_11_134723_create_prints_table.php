@@ -12,13 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('prints', function (Blueprint $table) {
-            $table->id();            
+            $table->increments('id');
             $table->string('title');
             $table->string('description');
-            $table->string('date');
+            $table->date('date');
             $table->string('photo');
             $table->string('parents');
-            $table->integer('user_id');
+            $table->string('user_id');
             $table->integer('task_id');
         });
     }

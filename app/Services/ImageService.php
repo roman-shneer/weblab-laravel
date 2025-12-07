@@ -19,6 +19,12 @@ final class ImageService
     }
 
 
+    public function getImageData(string $imagePath): string
+    {
+        return Storage::disk('public')->get("images/" . $imagePath);
+    }
+
+
     public function delete(string $imagePath){
         Log::info($this->name.__FUNCTION__,['imagePath'=>$imagePath]);
         Storage::disk('public')->delete("images/".$imagePath);
@@ -43,7 +49,8 @@ final class ImageService
         return in_array($firstPart,$approved);
     }
 
-    public function deployRemoveImage(int|null $uid, string|null $imageData, string|null $imageToDelete){
+    public function deployRemoveImage(string|null $uid, string|null $imageData, string|null $imageToDelete)
+    {
         Log::info($this->name.__FUNCTION__,['imageToDelete'=>$imageToDelete]);        
         if(!$this->isBase64Data($imageData)){
             //its filename
@@ -62,7 +69,15 @@ final class ImageService
 
     }
 
-    private function generateImageName(int $uid, string $imageData ){
+    public function saveImage($uid, $fileName, $imageData)
+    {
+        $fileName = `images/` . $fileName;
+        File::makeDirectory(storage_path('app/public/images/' . $uid), 0777, true, true);
+        Storage::disk(name: 'public')->put("images/" . $fileName, $imageData);
+
+    }
+    private function generateImageName(string $uid, string $imageData)
+    {
         $ext=explode(';', $imageData)[0];
         $ext=explode(':', $ext)[1];
         $ext=explode('/', $ext)[1];
@@ -76,8 +91,9 @@ final class ImageService
         $path = str_replace('/storage/images/', '', $parsedUrl['path']);
         return ltrim($path, '/'); // Remove leading slash, if any       
     }
-    
-    public function assignDiscUsage(int $userId){
+
+    public function assignDiscUsage(string $userId)
+    {
         $userFiles=$this->getUserImages($userId); 
          $size=0;
         foreach($userFiles as $file){
@@ -98,7 +114,8 @@ final class ImageService
         return $user['quota']>$size;
     }
 
-    public function getUserImages(int $userId, $shortFormat=false):array{
+    public function getUserImages(string $userId, $shortFormat = false): array
+    {
         $userPath=storage_path('app/public/images/' . $userId);
         $images=[];
         if(File::exists($userPath)){

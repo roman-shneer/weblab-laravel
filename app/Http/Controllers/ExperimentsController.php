@@ -32,8 +32,8 @@ class ExperimentsController extends Controller
     public function getForExpNumber(Request $request)
     {
         $tasks = $this->TaskService->findByExpNumber(Auth::id(), $request->input('exp_number'));
-        return json_encode([
-            "items" => array_map(fn($task) => $task->toArray(), $tasks)
+        return response()->json([
+            'items' => $tasks
         ]);
     }
 
@@ -60,7 +60,14 @@ class ExperimentsController extends Controller
 
     public function exportUserData(Request $request)
     {
-        return json_encode($this->TaskService->all(Auth::id()));
+        $taskModels = $this->TaskService->all(uid: Auth::id());
+        $tasks = array_map(function ($task) {
+            $task = $task->toArray();
+            $task['created_at'] = $task['created_at']->toDateTime()->format('Y-m-d H:i:s');
+            $task['updated_at'] = $task['updated_at']->toDateTime()->format('Y-m-d H:i:s');
+            return $task;
+        }, $taskModels);
+        return json_encode($tasks);
     }
 
     public function import(Request $request){

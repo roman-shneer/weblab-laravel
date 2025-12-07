@@ -14,9 +14,11 @@ class AdminController extends Controller
         protected ImprintService $ImprintService
     ) {}
 
-    public function getUsers(Request $request){      
-        $users=$this->UserService->getAll()->toArray();               
-    
+    public function getUsers(Request $request)
+    {
+
+        $users = $this->UserService->getAll()->toArray();
+
         $users=array_map(fn($u)=>[
                 'id'=>$u['id'],
                 'email'=>$u['email'],
@@ -24,10 +26,12 @@ class AdminController extends Controller
                 'created_at'=>$u['created_at'],
                 'updated_at'=>$u['updated_at'],
                 'images'=>$this->ImageService->assignDiscUsage($u['id']),
-                'roles'=>array_map(fn($r)=>$r['name'],$u['roles']),
+                #'roles' => array_map(fn($r) => $r['name'], $u['role_user']),
+                'roles' => $u['role_user'][0]['roles']['name'] ?? '',
                 'quota'=>(int)(array_filter($u['settings'], fn($s)=>$s['setting_key']=='user_quota')[0]['setting_value']??0)
             ]
         ,$users);
+        #dd($users);
         return json_encode([
             'users'=>$users     
         ]);

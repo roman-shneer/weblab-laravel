@@ -12,41 +12,44 @@ use App\Domain\Imprint\ImprintService;
 
 class PrintsController extends Controller
 {
-     public function __construct(
+    public function __construct(
         protected ImageService $ImageService,
         protected ImprintService $ImprintService,
         protected UserService $userService
-    ) {}
+    ) {
+    }
 
 
 
-    public function getQuota(Request $request){
+    public function getQuota(Request $request)
+    {
         $user = $request->user()->toArray();
         $user = $this->userService->getCurrectUser($user);
         $size = number_format($user['used'] / (1024 * 1024), 2);
         return json_encode([
             'used' => $size,
-            'quota'=>$user['quota']
+            'quota' => $user['quota']
         ]);
     }
 
-    public function save(Request $request){
-      
+    public function save(Request $request)
+    {
+
         $all = $request->all();
         $user = $this->userService->getCurrectUser($request->user()->toArray());
-       
-        $uid = $user['id'];
-        if($all['photo']!=null){
-            $imageToDelete=null;
 
-            if($this->ImageService->isBase64Data($all['photo'])){
-                if($all['id']){
+        $uid = $user['id'];
+        if ($all['photo'] != null) {
+            $imageToDelete = null;
+
+            if ($this->ImageService->isBase64Data($all['photo'])) {
+                if ($all['id']) {
                     $item = $this->ImprintService->getUserPrint($uid, $all['id'])->toArray();
-                    $imageToDelete=$item['photo'];
+                    $imageToDelete = $item['photo'];
                 }
 
             }
-           
+
             if (
                 $this->ImageService->validateQuotaAction(
                     strlen(string: $all['photo']),
@@ -55,60 +58,65 @@ class PrintsController extends Controller
                     $user['quota'] * 1024 * 1024
                 )
             ) {
-                $all['photo']=$this->ImageService->deployRemoveImage($uid, $all['photo'],$imageToDelete);
-            }else{
+                $all['photo'] = $this->ImageService->deployRemoveImage($uid, $all['photo'], $imageToDelete);
+            } else {
                 return json_encode([
                     'error' => 'Disc quota reached',
                 ]);
             }
-            
+
         }
         $this->ImprintService->save($uid, $all);
-       
+
         return json_encode([
             'result' => 'ok',
         ]);
-        
-    }    
 
-    public function delete(Request $request){
-        $uid = $this->uid();    
+    }
+
+    public function delete(Request $request)
+    {
+        $uid = $this->uid();
         $all = $request->all();
-        if($uid>0){
+        if ($uid > 0) {
             $imprint = $this->ImprintService->getUserPrint($uid, $all['id']);
             //  $itemArray=$item->toArray();
             if ($imprint->getPhoto() != null) {
                 event(new ImageChanged(null, null, $imprint->getPhoto()));
             }
             $this->ImprintService->delete($imprint);
-        }        
+        }
     }
 
-    public function getAll(Request $request){
+    public function getAll(Request $request)
+    {
         $uid = $this->uid();
         $imprints = $this->ImprintService->getUserPrintsWithTasks($uid);
+       
         $imprints = array_map(function ($item) {
             if ($item['photo'] != null) {
                 $item['photo'] = asset('storage/images/' . $item['photo']);
             }
+            $item['date'] = \Carbon\Carbon::parse($item['date'])->format('Y-m-d');
             return $item;
         }, $imprints);
         return json_encode($imprints);
     }
 
-    public function import(Request $request){
-        $uid = $this->uid();        
+    public function import(Request $request)
+    {
+        $uid = $this->uid();
         $all = $request->all();
-       
-        if($uid>0){
-            $user = $this->userService->getCurrectUser($request->user()->toArray());
-            $input=[];
-            foreach ($all['items'] as $item) {
-                $input[$item['id']]=$item;
-            }
 
+        if ($uid > 0) {
+            $user = $this->userService->getCurrectUser($request->user()->toArray());
+            $input = [];
+            foreach ($all['items'] as $item) {
+                $input[$item['id']] = $item;
+            }
+           
             $prints = $this->ImprintService->getUserPrints($uid);
-            foreach($prints as $print){
+            foreach ($prints as $print) {
                 $printArray[$print->getId()] = $print;
             }
             $imported = 0;
@@ -116,7 +124,7 @@ class PrintsController extends Controller
             $importedSize = $user['used'];
             $skipped = 0;
             $skippedQuota = 0;
-          
+
             $ids = array_keys($input);
             foreach ($ids as $id) {
                 $photoSize = strlen($input[$id]['photo']);
@@ -130,14 +138,14 @@ class PrintsController extends Controller
                 ) {
                     $skippedQuota++;
                 } else if (isset($printArray[$id])) {
-                    $inputMTime=strtotime($input[$id]['date']);
+                    $inputMTime = strtotime($input[$id]['date']);
                     $printMTime = strtotime($printArray[$id]->getDate());
                     if ($inputMTime < $printMTime) {
                         //skip
                         $skipped++;
                         continue;
-                    }elseif($inputMTime>$printMTime){
-                    //update
+                    } elseif ($inputMTime > $printMTime) {
+                        //update
                         $updated++;
                         $input[$id]['photo'] = $this->ImageService->deployRemoveImage($uid, $input[$id]['photo'], null);
                         $this->ImprintService->save($uid, $input[$id]);
@@ -145,8 +153,8 @@ class PrintsController extends Controller
                     } else {
                         $skipped++;
                     }
-                }else{
-                //insert
+                } else {
+                    //insert
                     $input[$id]['photo'] = $this->ImageService->deployRemoveImage($uid, $input[$id]['photo'], null);
                     $this->ImprintService->save($uid, $input[$id]);
                     $imported++;
@@ -161,18 +169,19 @@ class PrintsController extends Controller
                 'skippedQuota' => $skippedQuota,
                 'total' => count($ids)
             ]);
-        }        
+        }
     }
 
-    public function deleteAll(Request $request){
+    public function deleteAll(Request $request)
+    {
         $uid = $this->uid();
-        if($uid>0){
+        if ($uid > 0) {
             $this->ImprintService->deleteAll($uid);
-            $excessImages=$this->ImageService->getUserImages($uid,true);
-            foreach($excessImages  as $file){                
+            $excessImages = $this->ImageService->getUserImages($uid, true);
+            foreach ($excessImages as $file) {
                 $this->ImageService->delete($file);
             }
-             return json_encode(['result'=>'ok']);
-        }        
+            return json_encode(['result' => 'ok']);
+        }
     }
 }

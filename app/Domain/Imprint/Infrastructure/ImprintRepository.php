@@ -5,11 +5,12 @@ use App\Domain\Imprint\ImprintRepositoryInterface;
 use App\Models\Prints as EloquentPrint;
 use App\Domain\Imprint\Imprint;
 use Illuminate\Support\Facades\DB;
-
+use MongoDB\BSON\ObjectId;
 class ImprintRepository implements ImprintRepositoryInterface
 {
-    public function getUserPrint(int $uid, int $id): Imprint
+    public function getUserPrint(string $uid, string $id): Imprint
     {
+        echo "Getting print $id for user $uid\n";
         $i = EloquentPrint::select(
             'id',
             'title',
@@ -21,8 +22,8 @@ class ImprintRepository implements ImprintRepositoryInterface
             'date',
             'task_id'
         )
-            ->where('user_id', $uid)
-            ->where('id', $id)
+            ->where('user_id', new ObjectId($uid))
+            ->where('id', new ObjectId($id))
             ->first();
 
         return new Imprint($i->id, $i, $i->description, $i->photo, $i->date, $i->parents, $i->user_id, $i->task_id );
@@ -49,13 +50,18 @@ class ImprintRepository implements ImprintRepositoryInterface
                 $args[$key] = $print[$key];
             }
         }
+        $args['user_id'] = new ObjectId($args['user_id']);
+        if ($print['id'] != null) {
+            $print['id'] = new ObjectId($print['id']);
+        }
+
         return EloquentPrint::updateOrCreate(
             ['id' => $print['id']], // Finds an existing task by ID
             $args
         );
     }
 
-    public function getUserPrints(int $uid): array
+    public function getUserPrints(string $uid): array
     {
 
         $items = EloquentPrint::with('task')->select(
@@ -69,7 +75,7 @@ class ImprintRepository implements ImprintRepositoryInterface
             'date',
             'task_id'
         )
-            ->where('user_id', $uid)
+            ->where('user_id', new ObjectId($uid))
             ->orderBy('id', 'desc')
             ->get()
             ->toArray();
@@ -87,9 +93,9 @@ class ImprintRepository implements ImprintRepositoryInterface
         return $items;
     }
 
-    public function getUserPrintsWithTasks(int $uid): array
+    public function getUserPrintsWithTasks(string $uid): array
     {
-
+       
         $items = EloquentPrint::with('task')->select(
             'id',
             'title',
@@ -101,7 +107,7 @@ class ImprintRepository implements ImprintRepositoryInterface
             'date',
             'task_id'
         )
-            ->where('user_id', $uid)
+            ->where('user_id', new ObjectId($uid))
             ->orderBy('id', 'desc')
             ->get()
             ->toArray();
@@ -122,14 +128,17 @@ class ImprintRepository implements ImprintRepositoryInterface
     }
 
 
-    public function delete(int $uid, int $id): void
+    public function delete(string $uid, string $id): void
     {
-        EloquentPrint::where('user_id', $uid)->where('id', $id)->delete();
+        EloquentPrint::where('user_id', new ObjectId($uid))
+            ->where('id', $id)
+            ->delete();
     }
 
 
-    public function deleteAll($uid): void
+    public function deleteAll(string $uid): void
     {
-        EloquentPrint::where('user_id', $uid)->delete();
+        EloquentPrint::where('user_id', new ObjectId($uid))
+            ->delete();
     }
 }
