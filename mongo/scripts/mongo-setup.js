@@ -1,4 +1,5 @@
-const { MongoClient } = require('mongodb');
+//const { MongoClient } = require('mongodb');
+import { MongoClient } from 'mongodb'
 
 // Connection URI
 const uri = "mongodb://root:root@127.0.0.1:27017/admin"; // Adjust as necessary
