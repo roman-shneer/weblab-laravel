@@ -19,6 +19,9 @@ async function run() {
             roles: [{ role: "readWrite", db: "weblab" }]
         });
         console.log("User created!");
+        const users = database.collection("users");
+        await users.insertOne({ id: "3", name: "test1", email: 'test1@gmail.com' });
+        await users.insertOne({ id: "4", name: "test2", email: 'test2@gmail.com' });
         /*
         const categories = database.collection("categories");
 
