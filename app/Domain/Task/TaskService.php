@@ -61,21 +61,28 @@ class TaskService
         if($all['id']<1){
             $all['id']=null;
         }
-       
-        $task=new Task(
-            $all['id'],
-            $all['exp_number'],
-            $all['title'],
-            $all['description']??'',
-            $all['status']??false,
-            $all['source']??'',
-            $uid,
-            $all['created_at']??now(),
-            $all['updated_at']??now(),
-            $all['prints']??[]
-        );
+        $expNumbers = explode(",", $all['exp_number']);
+        foreach ($expNumbers as $exp_number) {
+            $exp_number = trim($exp_number);
+            if (!empty($exp_number)) {
+                $task = new Task(
+                    $all['id'],
+                    (int) $exp_number,
+                    $all['title'],
+                    $all['description'] ?? '',
+                    (int) ($all['status'] ?? 0),
+                    (string) ($all['source'] ?? ''),
+                    $uid,
+                    $all['created_at'] ?? now(),
+                    $all['updated_at'] ?? now(),
+                    $all['prints'] ?? []
+                );
+                $this->taskRepository->save($task);
+            }
+        }
 
-        return $this->taskRepository->save($task);
+
+        return true;
     }
 
     public function deleteOne($uid, $id){

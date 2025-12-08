@@ -29,7 +29,7 @@ class ExperimentsTest extends TestCase
 
         $new_exp_number = $this->TaskService->nextExpNumber($this->uid);
 
-        $task = $this->TaskService->save($this->uid, [
+        $this->TaskService->save($this->uid, [
             'id' => -1,
             'exp_number' => $new_exp_number,
             'title' => 'Test Experiment',
@@ -38,9 +38,8 @@ class ExperimentsTest extends TestCase
             'source' => 'unit_test',
             'created_at' => now(),
         ]);
-
-
-        $this->assertEquals('Test Experiment', $task->getTitle());
+        $tasks = $this->TaskService->findByExpNumber($this->uid, $new_exp_number);
+        $this->assertEquals('Test Experiment', $tasks[0]['title']);
     }
 
     public function test_aggregatedByExpNumber(): void
@@ -103,13 +102,14 @@ class ExperimentsTest extends TestCase
     {
         $taskTest = $this->TaskService->findByTitle($this->uid, 'Test Experiment')[0]->toArray();
 
-        $task = $this->TaskService->save($this->uid, [
+        $this->TaskService->save($this->uid, [
             'id' => $taskTest['id'],
             'exp_number' => $taskTest['exp_number'],
             'title' => 'Updated Experiment',
             'status' => 1
         ]);
-        $this->assertEquals('Updated Experiment', $task->getTitle());
+        $tasks = $this->TaskService->findByExpNumber($this->uid, $taskTest['exp_number']);
+        $this->assertEquals('Updated Experiment', $tasks[0]['title']);
     }
     public function test_delete(): void
     {

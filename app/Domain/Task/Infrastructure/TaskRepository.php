@@ -63,7 +63,7 @@ class TaskRepository implements TaskRepositoryInterface {
     }
 
 
-    public function findByExpNumber(string $uid, string $expNumber): array
+    public function findByExpNumber(string $uid, int $expNumber): array
     {
 
         $tasks=EloquentTask::with('prints')

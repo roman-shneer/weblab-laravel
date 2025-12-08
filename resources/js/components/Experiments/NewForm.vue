@@ -51,12 +51,12 @@ const $emit = defineEmits(["closeForm"]);
                     <tr>
                         <td colspan="2">
                             <button class="btn f-left" @click="save">Save</button>
-                            <button class="btn bred f-right" @click="deleteTask" v-if="state.id>0">Delete</button>
+                            <button class="btn bred f-right" @click="deleteTask" v-if="state.id!=0">Delete</button>
                         </td>                    
                     </tr>
                      <tr>
                         <td colspan="2">
-                            <button class="btn f-left" @click="createPrint"  v-if="state.id>0">Create Print</button>                         
+                            <button class="btn f-left" @click="createPrint"  v-if="state.id!=0">Create Print</button>                         
                         </td>                    
                     </tr>
                     <tr v-if="state.prints!=undefined && state.prints.length>0">
