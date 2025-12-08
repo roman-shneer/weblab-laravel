@@ -25,7 +25,7 @@ class TaskSeeder extends Seeder
 
             EloquentTask::create([
                 #                'id' => $row['id'],
-                'exp_number' => $row['exp_number'],
+                'exp_number' => (int) $row['exp_number'],
                 'title' => $row['title'],
                 'description' => $row['description'],
                 'status' => (int) $row['status'],

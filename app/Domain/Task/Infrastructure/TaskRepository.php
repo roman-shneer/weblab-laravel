@@ -118,7 +118,7 @@ class TaskRepository implements TaskRepositoryInterface {
 
 
         if ($exp_number != null) {
-            $wheres[] = Query::query(exp_number: Query::eq((string) $exp_number));
+            $wheres[] = Query::query(exp_number: Query::eq((int) $exp_number));
 
         }
 
