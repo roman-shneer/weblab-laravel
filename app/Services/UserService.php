@@ -83,7 +83,7 @@ final class UserService
 
     static function getRole(): string
     {
-        $roles = RoleUser::with('roles')->where('user_id', Auth::id())->get()->toArray(); // Adjust based on your DB structure
+        $roles = RoleUser::with('roles')->where('user_id', operator: new ObjectId(Auth::id()))->get()->toArray(); // Adjust based on your DB structure
         #dd($roles);
         return $roles[0]['roles']['name'] ?? 'Default role';
     }

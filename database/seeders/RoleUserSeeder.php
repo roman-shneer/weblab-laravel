@@ -22,7 +22,7 @@ class RoleUserSeeder extends Seeder
             
             EloquentRoleUser::create([
                 'role_id' => (int)$row['role_id'],
-                'user_id' => $user->id?? 0,
+                'user_id' => new ObjectId($user->id) ?? 0,
             ]);
             
         }
