@@ -22,6 +22,10 @@ async function run() {
         const users = database.collection("users");
         await users.insertOne({ name: "test1", email: 'test1@gmail.com' });
         await users.insertOne({ name: "test2", email: 'test2@gmail.com' });
+
+        const roles = database.collection("roles");
+        roles.insertOne({ name: 'admin' });
+
         /*
         const categories = database.collection("categories");
 
