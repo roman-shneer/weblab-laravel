@@ -23,18 +23,16 @@ import {divId, removeLines} from '../libraries/lines';
             <div class="quota-graph-text" :style="`width:${quotaUsedWidth}%;`">{{quota.used}}mb</div>
         </span>
     </div>
-    <div>
-        <button @click="showForm = true;editItem={};" class="btn">Add New Print</button>
-        <span style="display:inline-box;float:right;">
-            <button class="btn" @click="exportData">Export</button>
-            <button class="btn" @click="initImport">Import</button>
-            <input type="file" @change="importMyData" ref="importInput" style="display:none;"/>
-            <button class="btn" @click="dropAll">Drop All</button>
-        </span>
-    </div>     
-    <div v-if="error!=null">{{error}}</div>   
-    <hr/>
     <SearchForm @filterPrints="filterPrints"/>
+    <div class="btn-box">                
+        <button class="btn" @click="exportData">Export</button>
+        <button class="btn" @click="initImport">Import</button>
+        <input type="file" @change="importMyData" ref="importInput" style="display:none;"/>
+        <button class="btn" @click="dropAll">Drop All</button>
+        <button @click="showForm = true;editItem={};" class="btn new_btn">Add New Print</button>        
+    </div>  
+    <hr/>   
+    <div v-if="error!=null">{{error}}</div>           
     <editForm v-if="showForm" :editItem="editItem" @cancel-edit="showForm = false" @fetchPrints="fetchPrints" @getUserQuota="getUserQuota" :key="componentFormKey" :quota="quota"/>
     <div class="tree-box-container">
         <div class="tree-box">
@@ -51,7 +49,7 @@ import {downloadData, importData} from '../libraries/myData.ts';
 export default {
     props:['error',"role"],
     data() {
-        console.log('error',this.role);
+       
         return {
             showForm:false,
             editItem:{},
@@ -266,6 +264,9 @@ export default {
 }
 </script>
 <style scoped>
+.new_btn{
+    float:right;
+}
 .prints-container {
     padding: 20px;
     margin-top: 30px;
@@ -341,6 +342,8 @@ export default {
     #app .btn{
         font-size:14px;
     }
-  
+    .btn-box{
+        display:flex;
+    }
 }
 </style>

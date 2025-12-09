@@ -1,8 +1,8 @@
 <?php
-
 namespace App\Services;
 use App\Models\User;
 use App\Models\RoleUser;
+use App\Models\Role;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Auth;
 use App\Services\ImageService;
@@ -24,22 +24,37 @@ final class UserService
 
     public function getAll()
     {
-        $users = User::with('settings', 'role_user.roles')->select()->get();
-        #dd($users->toArray());
-        #foreach($users as $user){
-        #    $user->getRoleNames();
-        #}
-        
+        $users = User::with('role_user.roles', 'settings')->get()->toArray();
+        $users = array_map(function ($user) {
+            $setting = [];
+            foreach ($user['settings'] as $s) {
+                $setting[$s['setting_key']] = (int) $s['setting_value'];
+            }
+            $user['role'] = $user['role_user'][0]['roles']['name'] ?? 'Default role';
+            unset($user['role_user']);
+            $user['settings'] = $setting;
+            return $user;
+        }, $users);
         return $users;
     }
 
     
     public function updateRole($uid, $admin){
-        $user=User::where('id', $uid)->first();
+        $user = User::where('id', new ObjectId($uid))->first();
+        $role = Role::where('name', 'admin')->first()->toArray();
         if($admin){
-            $user->roles()->attach(2);
+
+            RoleUser::create([
+                'user_id' => $uid,
+                'role_id' => $role['id']
+            ]);
+
+            #$user->roles()->attach(2);
         }else{
-            $user->removeRole('admin');
+            #$user->removeRole('admin');
+            RoleUser::where('user_id', $uid)
+                ->where('role_id', $role['id'])
+                ->delete();
         }
         
 
@@ -83,9 +98,10 @@ final class UserService
 
     static function getRole(): string
     {
-        $roles = RoleUser::with('roles')->where('user_id', operator: new ObjectId(Auth::id()))->get()->toArray(); // Adjust based on your DB structure
-        #dd($roles);
-        return $roles[0]['roles']['name'] ?? 'Default role';
+
+        $roles = RoleUser::with('roles')->where('user_id', operator: Auth::id())->first()->toArray(); // Adjust based on your DB structure
+
+        return $roles['roles']['name'] ?? 'Default role';
     }
 
 }

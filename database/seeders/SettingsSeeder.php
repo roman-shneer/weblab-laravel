@@ -1,12 +1,9 @@
 <?php
 
 namespace Database\Seeders;
-
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Models\User as EloquentUser;
 use App\Models\Setting as EloquentSetting;
-use MongoDB\BSON\ObjectId;
 
 class SettingsSeeder extends Seeder
 {
@@ -20,12 +17,13 @@ class SettingsSeeder extends Seeder
         $result = $conn->query("SELECT * FROM settings");
         foreach ($result->fetch_all(MYSQLI_ASSOC) as $row) {
             $user = EloquentUser::where('old_id', $row['user_id'])->first();
-            
-            EloquentSetting::create([   
+            $setting = [
                 'setting_key' => $row['setting_key'],
                 'setting_value' => $row['setting_value'],
-                'user_id' => $user->id ?? 0,
-            ]);
+                'user_id' => isset($user->id) ? $user->id : null,
+            ];
+            print_r($setting);
+            EloquentSetting::create($setting);
         }
     }
 }

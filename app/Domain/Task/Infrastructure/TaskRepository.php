@@ -11,6 +11,7 @@ use MongoDB\Builder\Query;
 use Carbon\Carbon;
 use MongoDB\BSON\ObjectId;
 use MongoDB\Builder\Stage;
+use PhpParser\Node\Expr\Cast\Object_;
 class TaskRepository implements TaskRepositoryInterface {
 
     public function __construct()
@@ -19,10 +20,13 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function findById(string $uid, string $id): Task|null
     {
+        
         $taskModel=EloquentTask::with('prints')
             ->where('user_id', new ObjectId($uid))
-        ->where('id', $id)
+            ->where('id', new ObjectId($id))
         ->first();
+
+        # dd($taskModel->toArray());
         if($taskModel==null){
             return null;
         }

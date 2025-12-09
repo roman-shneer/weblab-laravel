@@ -230,17 +230,16 @@ export default {
         <NewForm :editItem="editItem" :editSubitemId="editSubitemId" :subitems="subitems" :statuses="statuses" v-if="showForm" @closeForm="closeForm"
             @search="search" @saveForm="saveForm" />
         <br />
-        <div class="middle-box">
-            
-            <div class="middle-btn-box">
-                <span class="message">{{ message }}</span>                
-                <button @click="addNewForm" class="btn new_btn">New experiment (Next Exp. Id: {{ max_id }})</button>    
-            </div>
-            <div style="display:flex;margin-top:10px;">
+        <div class="middle-box">                        
+            <div style="margin-top:10px;">
                 <button class="btn" @click="exportMyData">Export</button>
                 <button class="btn" @click="showImport=!showImport">Import</button>
                 <input type="file" v-if="showImport" @change="importMyData"/>
                 <button class="btn" @click="dropAll">Drop all</button>
+                <button @click="addNewForm" class="btn new_btn">New experiment (Next Exp. Id: {{ max_id }})</button>
+            </div>
+            <div class="middle-btn-box">
+                <span class="message">{{ message }}</span>                                    
             </div>
             <div class="table-headers">
                 <div class="table-cell">#</div>
@@ -273,7 +272,7 @@ export default {
 </template>
 <style scoped>
 .table-headers{
-    margin-top: 60px;
+    margin-top: 10px;
     border:solid black 1px;
 }
 .table-rows{
@@ -331,7 +330,7 @@ export default {
 }
 .new_btn{
     float:right;
-    margin-right:15px;
+   
 }
 .flashMessage {
     border: solid red 1px;
@@ -349,9 +348,8 @@ export default {
 }
 
 .items-list {
-    margin-top: 30px;
     position: absolute;
-    top:0;
+    top:50px;
     width:100%;
 }
 .middle-box{
@@ -370,6 +368,9 @@ export default {
     height: 25px;
 }
 @media only screen and (max-width: 600px) {
+    .table-headers{
+        margin-top: 30px;        
+    }
     .new_btn,.message{
         margin:0;
     }    

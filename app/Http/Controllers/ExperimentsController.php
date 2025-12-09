@@ -24,8 +24,9 @@ class ExperimentsController extends Controller
 
     public function getOne(Request $request, $id)
     {
+        $taskModel = $this->TaskService->find(Auth::id(), $id);
         return json_encode([
-            'task' => $this->TaskService->find(Auth::id(), $id)
+            'task' => $taskModel->toArray()
         ]);
     }
 

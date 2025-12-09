@@ -34,8 +34,10 @@ class TaskService
         return $this->taskRepository->nextExpNumber($uid);
     }
 
-    public function find($uid, $id):array|null{
-        return $this->taskRepository->findById($uid, $id);
+    public function find($uid, $id): Task|null
+    {
+        $taskModel = $this->taskRepository->findById($uid, $id);
+        return $taskModel;
     }
 
     public function findByExpNumber($uid, $exp_number){

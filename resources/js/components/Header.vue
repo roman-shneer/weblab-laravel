@@ -45,9 +45,9 @@ export default {
 </script>
 <style scoped>
 .header-right{
-    float:right;
+    display:block;
     font-size:14px;
-    margin-top:10px;
+    margin-top:5px;
 }
 .setting_link{
     float:right;

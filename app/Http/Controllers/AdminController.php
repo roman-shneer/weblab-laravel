@@ -17,7 +17,7 @@ class AdminController extends Controller
     public function getUsers(Request $request)
     {
 
-        $users = $this->UserService->getAll()->toArray();
+        $users = $this->UserService->getAll();
 
         $users=array_map(fn($u)=>[
                 'id'=>$u['id'],
@@ -26,12 +26,11 @@ class AdminController extends Controller
                 'created_at'=>$u['created_at'],
                 'updated_at'=>$u['updated_at'],
                 'images'=>$this->ImageService->assignDiscUsage($u['id']),
-                #'roles' => array_map(fn($r) => $r['name'], $u['role_user']),
-                'roles' => $u['role_user'][0]['roles']['name'] ?? '',
-                'quota'=>(int)(array_filter($u['settings'], fn($s)=>$s['setting_key']=='user_quota')[0]['setting_value']??0)
+                'roles' => $u['role'],
+                'quota' => $u['settings']['user_quota'],
             ]
         ,$users);
-        #dd($users);
+       
         return json_encode([
             'users'=>$users     
         ]);

@@ -4,7 +4,8 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-
+use MongoDB\BSON\ObjectId;
+use Illuminate\Support\Str;
 class UserSeeder extends Seeder
 {
     public function __construct(protected User $userModel) {
@@ -26,7 +27,6 @@ class UserSeeder extends Seeder
                 "password" => $row['password'],
                 'old_id' => $row['id'],
             ]);
-
         }
         
     }
