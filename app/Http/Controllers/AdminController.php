@@ -24,7 +24,7 @@ class AdminController extends Controller
                 'email'=>$u['email'],
                 'name'=>$u['name'],
                 'created_at' => $u['created_at'] ?? now(),
-                'updated_at'=>$u['updated_at'],
+                'updated_at' => $u['updated_at'] ?? now(),
                 'images'=>$this->ImageService->assignDiscUsage($u['id']),
                 'roles' => $u['role'],
                 'quota' => $u['settings']['user_quota'],
