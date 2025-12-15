@@ -30,7 +30,7 @@ class ExperimentsTest extends TestCase
         $new_exp_number = $this->TaskService->nextExpNumber($this->uid);
 
         $this->TaskService->save($this->uid, [
-            'id' => -1,
+            'id' => null,
             'exp_number' => $new_exp_number,
             'title' => 'Test Experiment',
             'description' => 'This is a test experiment',

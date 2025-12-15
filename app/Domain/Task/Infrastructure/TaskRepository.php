@@ -108,7 +108,7 @@ class TaskRepository implements TaskRepositoryInterface {
     }
 
 
-    private function ObjectId(string $id)
+    private function ObjectId(string|null $id)
     {
         try {
             $uid = new ObjectId($id);
