@@ -2,10 +2,6 @@
 import { defineEmits } from "vue";
 import Navigator from '../components/Navigator.vue';
 import axiosPro from '../libraries/axiosPro';
-
-const encryptIconClass = "material-symbols-outlined encrypted";
-const dataDecryptedOnClass = "green";
-const dataDecryptedOffClass = "red";
 </script>
 <template>    
     <header>
@@ -15,7 +11,7 @@ const dataDecryptedOffClass = "red";
                 <a href="/experiments" class="reg_link">Experiments</a>&nbsp;|&nbsp;
                 <a href="/prints" class="reg_link" >Prints</a>&nbsp;|&nbsp;
                 <span v-if="role=='admin'">
-                    <a href="/admin_users" class="reg_link" >Users</a>&nbsp;|&nbsp;
+                    <a href="/admin_users" :class="renderClassUsers()" >Users</a>&nbsp;|&nbsp;
                 </span>
                 <a href="#" class="reg_link" @click="axiosPro.logout">Logout</a>
             </span>                  
@@ -28,15 +24,17 @@ const dataDecryptedOffClass = "red";
 export default {
     props: ['title','role'],
     data() {
-        console.log("header", this.role);
+      
         return {
             'showPassForm': false,
             'showNavigator': false,
-           
+            'testMode':axiosPro.testUid.get()!=null                      
         }
     },
     methods: {
-       
+       renderClassUsers(){
+            return 'reg_link'+(this.testMode?' red':'');
+       }
     },
     components:{ 
         Navigator
@@ -77,7 +75,7 @@ header h1{
 .green{
     color:lawngreen
 }
-.red{
+body .red{
     color:red;
 }
 .password{

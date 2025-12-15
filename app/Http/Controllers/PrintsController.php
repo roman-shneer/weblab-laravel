@@ -23,22 +23,22 @@ class PrintsController extends Controller
 
     public function getQuota(Request $request)
     {
-        $user = $request->user()->toArray();
-        $user = $this->userService->getCurrectUser($user);
-        $size = number_format($user['used'] / (1024 * 1024), 2);
+        $uid = $this->uid();
+        $data = $this->userService->getCurrectUser($uid);
+        $size = number_format($data['used'] / (1024 * 1024), 2);
         return json_encode([
             'used' => $size,
-            'quota' => $user['quota']
+            'quota' => $data['quota']
         ]);
     }
 
     public function save(Request $request)
     {
-
+        $uid = $this->uid();
         $all = $request->all();
-        $user = $this->userService->getCurrectUser($request->user()->toArray());
+        $data = $this->userService->getCurrectUser($uid);
 
-        $uid = $user['id'];
+
         if ($all['photo'] != null) {
             $imageToDelete = null;
 
@@ -54,8 +54,8 @@ class PrintsController extends Controller
                 $this->ImageService->validateQuotaAction(
                     strlen(string: $all['photo']),
                     $this->ImageService->getFileSize($imageToDelete),
-                    $user['used'],
-                    $user['quota'] * 1024 * 1024
+                    $data['used'],
+                    $data['quota'] * 1024 * 1024
                 )
             ) {
                 $all['photo'] = $this->ImageService->deployRemoveImage($uid, $all['photo'], $imageToDelete);
@@ -90,6 +90,7 @@ class PrintsController extends Controller
 
     public function getAll(Request $request)
     {
+        #dd($request->get('test_user_session'));
         $uid = $this->uid();
         $imprints = $this->ImprintService->getUserPrintsWithTasks($uid);
        
@@ -109,7 +110,7 @@ class PrintsController extends Controller
         $all = $request->all();
 
         if ($uid > 0) {
-            $user = $this->userService->getCurrectUser($request->user()->toArray());
+            $data = $this->userService->getCurrectUser($uid);
             $input = [];
             foreach ($all['items'] as $item) {
                 $input[$item['id']] = $item;
@@ -121,7 +122,7 @@ class PrintsController extends Controller
             }
             $imported = 0;
             $updated = 0;
-            $importedSize = $user['used'];
+            $importedSize = $data['used'];
             $skipped = 0;
             $skippedQuota = 0;
 
@@ -133,7 +134,7 @@ class PrintsController extends Controller
                         strlen($input[$id]['photo']),
                         0,
                         $importedSize,
-                        $user['quota'] * 1024 * 1024
+                        $data['quota'] * 1024 * 1024
                     ) == false
                 ) {
                     $skippedQuota++;

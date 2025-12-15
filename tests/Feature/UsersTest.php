@@ -30,9 +30,9 @@ class UsersTest extends TestCase
     }
 
     public function test_getCurrectUser(): void{
-        
-        
-        $userData=$this->userService->getCurrectUser($this->user);
+
+
+        $userData = $this->userService->getCurrectUser($this->user['id']);
         $this->assertGreaterThan(0, $userData['quota']);
         
     }
@@ -60,11 +60,11 @@ class UsersTest extends TestCase
 
     public function test_updateQuota(): void
     {
-        $u = $this->userService->getCurrectUser($this->user);
+        $u = $this->userService->getCurrectUser($this->user['id']);
         $oldQuota = $u['quota'];
         $newQuota=$oldQuota+10;
         $this->userService->updateQuota($this->user['id'], $newQuota);
-        $u = $this->userService->getCurrectUser($this->user);
+        $u = $this->userService->getCurrectUser($this->user['id']);
         
         $this->assertEquals($u['quota'], $newQuota);
         $this->userService->updateQuota($this->user['id'], $oldQuota);

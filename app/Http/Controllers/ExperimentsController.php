@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 use App\Domain\Task\TaskService;
 use Illuminate\Http\Request;
+use App\Services\UserService;
 use Illuminate\Support\Facades\Auth;
 class ExperimentsController extends Controller
 {    
     public function __construct(
-        protected TaskService $TaskService
+        protected TaskService $TaskService,
+        protected UserService $userService
     ) {
 
 
@@ -15,16 +17,17 @@ class ExperimentsController extends Controller
 
     public function getAll(Request $request)
     {
-
+        $uid = $this->uid();
         return json_encode([
-            'items' => $this->TaskService->aggregatedByExpNumber($request->user()->id, $request->all()),
-            "max_id" => $this->TaskService->nextExpNumber(Auth::id())
+            'items' => $this->TaskService->aggregatedByExpNumber($uid, $request->all()),
+            "max_id" => $this->TaskService->nextExpNumber($uid)
         ]);
     }
 
     public function getOne(Request $request, $id)
     {
-        $taskModel = $this->TaskService->find(Auth::id(), $id);
+        $uid = $this->uid();
+        $taskModel = $this->TaskService->find($uid, $id);
         return json_encode([
             'task' => $taskModel->toArray()
         ]);
@@ -32,16 +35,18 @@ class ExperimentsController extends Controller
 
     public function getForExpNumber(Request $request)
     {
-        $tasks = $this->TaskService->findByExpNumber(Auth::id(), $request->input('exp_number'));
+        $uid = $this->uid();
+        $tasks = $this->TaskService->findByExpNumber($uid, $request->input('exp_number'));
         return response()->json([
             'items' => $tasks
         ]);
     }
 
-    public function save(Request $request){
-      
+    public function save(Request $request)
+    {
 
-        $this->TaskService->save(Auth::id(), $request->all());
+        $uid = $this->uid();
+        $this->TaskService->save($uid, $request->all());
         return json_encode([
             'result' => 'ok',
         ]);
@@ -49,19 +54,22 @@ class ExperimentsController extends Controller
 
     public function delete(Request $request)
     {
-        $this->TaskService->deleteOne(Auth::id(), $request->input('id'));
+        $uid = $this->uid();
+        $this->TaskService->deleteOne($uid, $request->input('id'));
         return json_encode(['result' => 'ok']);
     }
 
     public function deleteAll(Request $request)
     {
-        $this->TaskService->deleteAll(Auth::id());
+        $uid = $this->uid();
+        $this->TaskService->deleteAll($uid);
         return json_encode(['result' => 'ok']);
     }
 
     public function exportUserData(Request $request)
     {
-        $taskModels = $this->TaskService->all(uid: Auth::id());
+        $uid = $this->uid();
+        $taskModels = $this->TaskService->all($uid);
         $tasks = array_map(function ($task) {
             $task = $task->toArray();
             $task['created_at'] = $task['created_at']->toDateTime()->format('Y-m-d H:i:s');
@@ -72,9 +80,9 @@ class ExperimentsController extends Controller
     }
 
     public function import(Request $request){
-
+        $uid = $this->uid();
         $all = $request->all();
-        $this->TaskService->import(Auth::id(), $all['items']);
+        $this->TaskService->import($uid, $all['items']);
         return json_encode(['result' => 'ok']);
       
     }

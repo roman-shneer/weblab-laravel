@@ -3,15 +3,12 @@ namespace App\Domain\Task\Infrastructure;
 use App\Domain\Task\TaskRepositoryInterface;
 use App\Models\Task as EloquentTask;
 use App\Domain\Task\Task;
-use Illuminate\Support\Facades\DB;
 use MongoDB\Builder\Expression;
 use MongoDB\Builder\Accumulator;
 use MongoDB\Builder\Type\Sort;
 use MongoDB\Builder\Query;
 use Carbon\Carbon;
 use MongoDB\BSON\ObjectId;
-use MongoDB\Builder\Stage;
-use PhpParser\Node\Expr\Cast\Object_;
 class TaskRepository implements TaskRepositoryInterface {
 
     public function __construct()
@@ -111,13 +108,23 @@ class TaskRepository implements TaskRepositoryInterface {
     }
 
 
+    private function ObjectId(string $id)
+    {
+        try {
+            $uid = new ObjectId($id);
+        } catch (\Exception $e) {
+            $uid = false;
+        }
+        return $uid;
+    }
 
 
     public function aggregated(string $uid, $exp_number = null, $title = null, $status = null, $source = null, $date = null): array
     {
+        $uid = $this->ObjectId($uid);
         $havingWheres = [Query::query(amount: Query::gt(0))];
         $wheres = [
-            Query::query(user_id: Query::eq(new ObjectId($uid)))
+            Query::query(user_id: Query::eq($uid))
         ];
 
 
@@ -219,7 +226,8 @@ class TaskRepository implements TaskRepositoryInterface {
     }
 
     public function nextExpNumber($uid):int{
-        $max_id = EloquentTask::where('user_id', new ObjectId($uid))->max('exp_number');
+        $uid = $this->ObjectId($uid);
+        $max_id = EloquentTask::where('user_id', $uid)->max('exp_number');
         
         if ($max_id == null) {
             $max_id = 0;
@@ -245,10 +253,13 @@ class TaskRepository implements TaskRepositoryInterface {
                 $args[$key]=$task[$key];
             }
         }
-        $args['user_id'] = new ObjectId($args['user_id']);
+        $args['user_id'] = $this->ObjectId($args['user_id']);
+        if ($args['user_id'] == false) {
+            return false;
+        }
 
         $t = EloquentTask::updateOrCreate(
-            ['id' => new ObjectId($task['id'])], // Finds an existing task by ID
+            ['id' => $this->ObjectId($task['id'])], // Finds an existing task by ID
             $args
         );
        
@@ -268,14 +279,22 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function delete(string $uid, string $id): void
     {
-        EloquentTask::where('user_id', new ObjectId($uid))
+        $uid = $this->ObjectId($uid);
+        if ($uid == false) {
+            return;
+        }
+        EloquentTask::where('user_id', $uid)
             ->where('id', $id)
             ->delete();
     }
 
     public function deleteAll(string $uid): void
     {
-        EloquentTask::where('user_id', new ObjectId($uid))
+        $uid = $this->ObjectId($uid);
+        if ($uid == false) {
+            return;
+        }
+        EloquentTask::where('user_id', $uid)
             ->delete();
     }  
 }

@@ -70,6 +70,7 @@ import {renderDate} from '../libraries/myDate';
                 <th>Images</th>
                 <th>Admin</th>
                 <th>&nbsp;</th>
+                <th>&nbsp;</th>
             </tr>
             <tr v-for="user in users">
                 <td>{{user.id}}</td>
@@ -79,12 +80,17 @@ import {renderDate} from '../libraries/myDate';
                 <td>{{renderDate(user.updated_at)}}</td>
                 <td @click="()=>showImages(user.id)">Total:<b>{{user.images.count}}</b> Size:<b>{{userImagesSize(user.images.size)}}</b> Quota:<b>{{user.quota}}mb</b></td>
                 <td>{{user.roles.includes('admin')}}</td>
+                <td>
+                    <button @click="()=>startTestSession(user.id)" v-if="test_user_session!=user.id">start session</button>
+                    <button @click="()=>endTestSession(user.id)" v-if="test_user_session==user.id" style="color:red">end session</button>
+                </td>
                 <td><button @click="()=>edit(user.id)">edit</button></td>
             </tr>
         </tbody>
     </table>
 </template>
 <script lang="ts">
+const testSessionKey='test_user_session';
 export default {
     name:'Admin',
     props:['role'],
@@ -94,7 +100,8 @@ export default {
             editUser:null,
             editImagesUid:null,
             editImages:[],
-            isChecked:true
+            isChecked:true,
+            test_user_session:axiosPro.testUid.get()           
         };
     },
     methods:{
@@ -148,6 +155,14 @@ export default {
                 this.users=response.data.users;
             });
         },
+
+        startTestSession(uid){            
+            this.test_user_session=axiosPro.testUid.set(uid);
+        },
+
+        endTestSession(uid){                        
+            this.test_user_session=axiosPro.testUid.delete();
+        }
       
     },
     mounted(){

@@ -11,6 +11,8 @@ final class UserService
 {
     private $quotaKey="user_quota";
     private $defaultQuota = 10;
+
+    private static $defaultRole = 'Default role';
     /**
      * Create a new class instance.
      */
@@ -88,20 +90,24 @@ final class UserService
         return (int) $uQuota['setting_value'] ?? 0;
     }
 
-    public function getCurrectUser($user)
+    public function getCurrectUser($uid)
     {
-        $user['quota'] = $this->getUserQuota($user['id']);
-        $discUsage = $this->ImageService->assignDiscUsage($user['id']);
-        $user['used'] = $discUsage['size'];
-        return $user;
+        return [
+            'quota' => $this->getUserQuota($uid),
+            'used' => $this->ImageService->assignDiscUsage($uid)['size']
+        ];
     }
 
     static function getRole(): string
     {
+        $ur = $roles = RoleUser::with('roles')->where('user_id', operator: Auth::id())->first();
 
-        $roles = RoleUser::with('roles')->where('user_id', operator: Auth::id())->first()->toArray(); // Adjust based on your DB structure
+        if ($ur == null) {
+            return self::$defaultRole;
+        }
+        $roles = $ur->toArray(); // Adjust based on your DB structure
 
-        return $roles['roles']['name'] ?? 'Default role';
+        return $roles['roles']['name'] ?? self::$defaultRole;
     }
 
 }
