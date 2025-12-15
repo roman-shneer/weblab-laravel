@@ -23,7 +23,7 @@ class AdminController extends Controller
                 'id'=>$u['id'],
                 'email'=>$u['email'],
                 'name'=>$u['name'],
-                'created_at'=>$u['created_at'],
+                'created_at' => $u['created_at'] ?? now(),
                 'updated_at'=>$u['updated_at'],
                 'images'=>$this->ImageService->assignDiscUsage($u['id']),
                 'roles' => $u['role'],
