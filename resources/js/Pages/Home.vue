@@ -28,12 +28,13 @@ export default {
     <div class="main-div">
         <div class="sub-div">
             <h2><a href="/experiments">Experiments</a></h2>
-            <p>Manage your experiments, create new ones, view results and more.</p>
+            <p>A database of your experiments (finished and current) is based on container numbering. <br/>(Containers can be reused)</p>
             <a href="/experiments" class="btn">Go to Experiments</a>
         </div>
         <div class="sub-div">
             <h2><a href="/prints">Prints</a></h2>
-            <p>Manage your prints, create new ones, view results and more.</p>
+            <p>A database of your experiment results: This is a chronology of the fruits obtained and the prints taken from them.</p>
+            <p>The goal is to track genetic changes over several generations.</p>
             <a href="/prints" class="btn">Go to Prints</a>
         </div>
         

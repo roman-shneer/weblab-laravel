@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Services\UserService;
-use App\Services\ImageService;
+use App\Domain\User\UserService;
+use App\Domain\Image\ImageService;
 use App\Domain\Imprint\ImprintService;
 class AdminController extends Controller
 {    

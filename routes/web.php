@@ -3,13 +3,17 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use App\Services\UserService;
+use App\Domain\User\UserService;
 
 
 //main page
-Route::get('/', function () {  
-    return Inertia\Inertia::render('Welcome');
-});
+Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect('/home');
+    }
+    // return Inertia\Inertia::render('Welcome');
+    return view('welcome');
+})->name('welcome');
 
 
 Route::group(['middleware' => ['auth']], function () {
@@ -21,9 +25,8 @@ Route::group(['middleware' => ['auth']], function () {
 
 
     Route::get('/experiments', function (Request $request) {
-        $statuses = env('MIX_EXPERIMENT_STATUSES');
-        $statuses = explode(",", $statuses);
-        $statuses = array_map('trim', $statuses);
+        $statuses = json_decode(env('MIX_EXPERIMENT_STATUSES'), true);
+
         return Inertia\Inertia::render('Experiments', [
             'statuses' => $statuses,
             'role' => UserService::getRole()

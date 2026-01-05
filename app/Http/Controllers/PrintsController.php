@@ -6,8 +6,8 @@ use Illuminate\Http\Request;
 //use Illuminate\Support\Facades\Log;
 //use Illuminate\Support\Facades\Auth;
 use App\Events\ImageChanged;
-use App\Services\ImageService;
-use App\Services\UserService;
+use App\Domain\Image\ImageService;
+use App\Domain\User\UserService;
 use App\Domain\Imprint\ImprintService;
 
 class PrintsController extends Controller

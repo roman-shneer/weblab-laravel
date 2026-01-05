@@ -59,7 +59,8 @@ class TaskService
         return $this->taskRepository->all($uid);
     }
 
-    public function save($uid, $all){
+    public function save($uid, $all)
+    {
         if($all['id']<1){
             $all['id']=null;
         }
@@ -79,6 +80,7 @@ class TaskService
                     $all['updated_at'] ?? now(),
                     $all['prints'] ?? []
                 );
+
                 $this->taskRepository->save($task);
             }
         }

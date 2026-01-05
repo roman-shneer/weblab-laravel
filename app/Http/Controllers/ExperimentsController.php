@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 use App\Domain\Task\TaskService;
 use Illuminate\Http\Request;
-use App\Services\UserService;
+use App\Domain\User\UserService;
 use Illuminate\Support\Facades\Auth;
 class ExperimentsController extends Controller
 {    

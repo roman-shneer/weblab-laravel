@@ -1,6 +1,6 @@
 <template>
     <select name="status" @change="change_value"  :value="selectedIndex" v-bind:class="cssClassToRender">        
-        <option v-for="status in statuses" v-bind:key="statuses.indexOf(status)" :value="statuses.indexOf(status)">{{status}}</option>
+        <option v-for="status of statuses" v-bind:key="status" :value="status.value">{{status.text}}</option>
     </select>
 </template>
 <script>
@@ -8,6 +8,7 @@ export default {
     name: 'SelectStatus',
     props: ['statuses','cssClass'],
     data() {
+        console.log(this.statuses);
         return {
             selectedIndex: 0, // Default to the first index
             cssClassToRender:this.cssClass

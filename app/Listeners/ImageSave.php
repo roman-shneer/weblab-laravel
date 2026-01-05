@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage; 
 
 use App\Events\imageChanged;
-use App\Services\ImageService;
+use App\Domain\Image\ImageService;
 
 class ImageSave
 {

@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
-use App\Services\ImageService;
+use App\Domain\Image\ImageService;
 class ImagesTest extends TestCase
 {
     protected ImageService $ImageService;

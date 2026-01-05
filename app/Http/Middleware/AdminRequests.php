@@ -5,7 +5,7 @@ namespace App\Http\Middleware;
 use Auth;
 use Closure;
 use Illuminate\Http\Request;
-use App\Services\UserService;
+use App\Domain\User\UserService;
 class AdminRequests
 {
     public function __construct(protected UserService $userService)

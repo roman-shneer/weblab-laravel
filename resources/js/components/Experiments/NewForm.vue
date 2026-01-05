@@ -11,10 +11,10 @@ const $emit = defineEmits(["closeForm"]);
             <table class="table-edit">
                 <tbody>
                     <tr>
-                        <td>Exp. Id</td>
+                        <td>Exp. Id<br/><small>container id</small></td>
                         <td>
                             <input type="text" name="exp_number" @change="change_value" :value="state.exp_number" class="input" placeholder="Numbers,comma separated"/>
-                            <div class="note">can be few, comma separated</div>
+                            <div class="note" v-if="state.id==0">can be few, comma separated</div>
                         </td>
                     </tr>
                     <tr>
@@ -41,7 +41,7 @@ const $emit = defineEmits(["closeForm"]);
                     <tr>
                         <td>Status</td>
                         <td>
-                            <SelectStatus :statuses="statuses" v-model="state.status" @change="change_value" :value="state.status"></SelectStatus>
+                            <SelectStatus :statuses="statuses.filter((s)=>s.text!='Unset')" v-model="state.status" @change="change_value" :value="state.status"></SelectStatus>
                         </td>
                     </tr>
                     <tr>
@@ -84,7 +84,7 @@ const $emit = defineEmits(["closeForm"]);
                         <span>
                             {{item.title}}                
                         </span>                      
-                        <span>{{statuses[item.status]}}</span>               
+                        <span>{{renderStatus(item.status)}}</span>               
                     </div>                
                     <div class="description">
                         {{item.description}}
@@ -139,7 +139,16 @@ export default {
         }
     },
     methods: {        
-        
+
+        renderStatus(status){
+            const statusObj=this.statuses.find((s)=>s.value==status);
+            if (statusObj!=undefined) {
+                return statusObj.text;
+            } else {
+                return "unknow " + status;
+            }
+        },
+
         changeActiveSubitem(id) {             
             this.state = this.subitems.find((item) => item.id == id);
             const t=this.state.created_at.split(' ');

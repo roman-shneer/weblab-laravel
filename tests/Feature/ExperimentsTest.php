@@ -25,10 +25,7 @@ class ExperimentsTest extends TestCase
 
     public function test_insert(): void
     {
-
-
         $new_exp_number = $this->TaskService->nextExpNumber($this->uid);
-
         $this->TaskService->save($this->uid, [
             'id' => null,
             'exp_number' => $new_exp_number,

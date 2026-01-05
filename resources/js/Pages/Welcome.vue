@@ -5,8 +5,7 @@
     </div>
     <h1>Web Lab</h1>
     <div class="definition">
-        <p>Open source system for manage Biology Laboratory experiments</p>
-        <p>Support full data encryption</p>
+        <p>Open source system for manage Biology Laboratory experiments</p>        
         <p><a href="/register" class="reg_link">Free registration</a></p>
     </div>
 </template>

@@ -6,7 +6,7 @@ use App\Models\Prints as EloquentPrint;
 use App\Models\User as EloquentUser;
 use Carbon\Carbon;
 use MongoDB\BSON\ObjectId;
-use App\Services\ImageService;
+use App\Domain\Image\ImageService;
 class PrintsSeeder extends Seeder
 {
 

@@ -5,9 +5,10 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
-use App\Services\UserService;
+use App\Domain\User\UserService;
+use App\Domain\User\Infrastructure\UserRepository;
 use App\Models\Setting;
-use App\Services\ImageService;
+use App\Domain\Image\ImageService;
 use App\Models\User;
 class UsersTest extends TestCase
 {
@@ -16,7 +17,7 @@ class UsersTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->userService = new UserService(new Setting, new ImageService);
+        $this->userService = new UserService(new Setting, new ImageService, new UserRepository);
         $this->user=User::where('email', 'test1@gmail.com')->first()->toArray();
     }
     /**

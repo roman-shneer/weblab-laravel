@@ -17,13 +17,17 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function findById(string $uid, string $id): Task|null
     {
-        
+        $uid = $this->ObjectId($uid);
+        $id = $this->ObjectId($id);
+        if ($uid == false || $id == false) {
+            return null;
+        }
         $taskModel=EloquentTask::with('prints')
-            ->where('user_id', new ObjectId($uid))
-            ->where('id', new ObjectId($id))
+            ->where('user_id', $uid)
+            ->where('id', $id)
         ->first();
 
-        # dd($taskModel->toArray());
+
         if($taskModel==null){
             return null;
         }
@@ -66,20 +70,27 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function findByExpNumber(string $uid, int $expNumber): array
     {
-
+        $uid = $this->ObjectId($uid);
+        if ($uid == false) {
+            return [];
+        }
         $tasks=EloquentTask::with('prints')
-            ->where('user_id', new ObjectId($uid))
+            ->where('user_id', $uid)
             ->where('exp_number', $expNumber)
             ->orderBy('created_at', 'DESC')->get();
-       
+        
         $taskModels=$this->tasksToModels($tasks);        
         return $taskModels;
     }
 
     public function findByTitle(string $uid, string $title): array
     {
+        $uid = $this->ObjectId($uid);
+        if ($uid == false) {
+            return [];
+        }
         $tasks=EloquentTask::with('prints')
-            ->where('user_id', new ObjectId($uid))
+            ->where('user_id', $uid)
             ->where('title', $title)
             ->orderBy('created_at', 'DESC')->get();
         
@@ -89,8 +100,11 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function all(string $uid): array
     {
-        #$tasks = EloquentTask::with('prints')
-        $tasks = EloquentTask::where('user_id', new ObjectId($uid))
+        $uid = $this->ObjectId($uid);
+        if ($uid == false) {
+            return [];
+        }
+        $tasks = EloquentTask::where('user_id', $uid)
             ->get();
 
         $taskModels = $this->tasksToModels($tasks);
@@ -100,8 +114,12 @@ class TaskRepository implements TaskRepositoryInterface {
 
     public function allByIds(string $uid, array $ids): array
     {
+        $uid = $this->ObjectId($uid);
+        if ($uid == false) {
+            return [];
+        }
         $tasks = EloquentTask::with('prints')
-            ->where('user_id', new ObjectId($uid))
+            ->where('user_id', $uid)
             ->whereIn('id', $ids)->get();
         $taskModels=$this->tasksToModels($tasks);    
         return $taskModels;
@@ -122,6 +140,9 @@ class TaskRepository implements TaskRepositoryInterface {
     public function aggregated(string $uid, $exp_number = null, $title = null, $status = null, $source = null, $date = null): array
     {
         $uid = $this->ObjectId($uid);
+        if ($uid == false) {
+            return [];
+        }
         $havingWheres = [Query::query(amount: Query::gt(0))];
         $wheres = [
             Query::query(user_id: Query::eq($uid))
@@ -257,12 +278,12 @@ class TaskRepository implements TaskRepositoryInterface {
         if ($args['user_id'] == false) {
             return false;
         }
-
+       
         $t = EloquentTask::updateOrCreate(
             ['id' => $this->ObjectId($task['id'])], // Finds an existing task by ID
             $args
         );
-       
+     
         return new Task(
             $t->id,
             $t->exp_number,

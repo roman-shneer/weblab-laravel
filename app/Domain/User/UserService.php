@@ -1,15 +1,16 @@
 <?php
-namespace App\Services;
-use App\Models\User;
+namespace App\Domain\User;
+#use App\Models\User;
 use App\Models\RoleUser;
-use App\Models\Role;
+#use App\Models\Role;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Auth;
-use App\Services\ImageService;
-use MongoDB\BSON\ObjectId;
+use App\Domain\Image\ImageService;
+use App\Domain\User\Infrastructure\UserRepository;
+#use MongoDB\BSON\ObjectId;
 final class UserService
 {
-    private $quotaKey="user_quota";
+    private $quotaKey = "user_quota";
     private $defaultQuota = 10;
 
     private static $defaultRole = 'Default role';
@@ -18,15 +19,16 @@ final class UserService
      */
     public function __construct(
         protected Setting $Setting,
-        protected ImageService $ImageService
-    )
-    {
-        
+        protected ImageService $ImageService,
+        protected UserRepository $userRepository
+    ) {
+
     }
 
     public function getAll()
     {
-        $users = User::with('role_user.roles', 'settings')->get()->toArray();
+        $users = $this->userRepository->getUsersWithRolesAndQuota();
+        
         $users = array_map(function ($user) {
             $setting = [];
             foreach ($user['settings'] as $s) {
@@ -41,42 +43,37 @@ final class UserService
     }
 
     
-    public function updateRole($uid, $admin){
-        $user = User::where('id', new ObjectId($uid))->first();
-        $role = Role::where('name', 'admin')->first()->toArray();
-        if($admin){
 
-            RoleUser::create([
-                'user_id' => $uid,
-                'role_id' => $role['id']
-            ]);
-
-            #$user->roles()->attach(2);
-        }else{
-            #$user->removeRole('admin');
-            RoleUser::where('user_id', $uid)
-                ->where('role_id', $role['id'])
-                ->delete();
+    public function updateRole($uid, $admin)
+    {    
+        $roleId=$this->userRepository->getRoleIdByName('admin');
+        #$user = User::where('id', new ObjectId($uid))->first();
+       
+        if ($admin) {
+            $this->userRepository->roleCreate($uid, $roleId);                      
+        } else {
+            $this->userRepository->roleDelete($uid, $roleId);           
         }
-        
-
     }
 
-    public function updateQuota($uid, $quota){
-        $uQuota=$this->Setting::select()->where('user_id',$uid)->where('setting_key', $this->quotaKey)->first();
-        if($uQuota!=null){
-            $uQuota->setting_value=$quota;
+    public function updateQuota($uid, $quota)
+    {
+        return $this->userRepository->settingSave($this->quotaKey, $uid, $quota);
+        /*
+        $uQuota = $this->Setting::select()->where('user_id', $uid)->where('setting_key', $this->quotaKey)->first();
+        if ($uQuota != null) {
+            $uQuota->setting_value = $quota;
             $uQuota->save();
             return $uQuota;
         }
-        
-        return $this->Setting::create([
-            'setting_key'=> $this->quotaKey,
-            'setting_value'=>$quota,
-            'user_id'=>$uid
-        ]);
 
-        
+        return $this->Setting::create([
+            'setting_key' => $this->quotaKey,
+            'setting_value' => $quota,
+            'user_id' => $uid
+        ]);
+*/
+
     }
 
     private function getUserQuota($uid): int

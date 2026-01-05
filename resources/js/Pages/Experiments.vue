@@ -36,9 +36,9 @@ export default {
     methods: {
 
         renderStatus(status: number) {
-
-            if (typeof this.statuses != 'undefined' && typeof this.statuses[status] != 'undefined') {
-                return this.statuses[status];
+            const statusObj=this.statuses.find((s:any)=>s.value==status);
+            if (statusObj!=undefined) {
+                return statusObj.text;
             } else {
                 return "unknow " + status;
             }

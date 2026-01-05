@@ -17,7 +17,8 @@
     @inertiaHead
 </head>
 
-
+    app.blade.php
+    <hr />
 <body class="font-sans antialiased h-full">
     @inertia
 </body>
