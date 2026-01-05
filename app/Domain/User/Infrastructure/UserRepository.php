@@ -12,7 +12,7 @@ class UserRepository implements UserRepositoryInterface
         return User::with('role_user.roles', 'settings')->get()->toArray();    
     }
 
-    public function getRoleIdByName(string $roleName): int
+    public function getRoleIdByName(string $roleName): string
     {
         return Role::where('name', $roleName)->first()->id;        
     }
