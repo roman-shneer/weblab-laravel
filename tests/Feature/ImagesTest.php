@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 use App\Domain\Image\ImageService;
+use App\Domain\Image\Infrastructure\ImageRepository;
 class ImagesTest extends TestCase
 {
     protected ImageService $ImageService;
@@ -13,7 +14,7 @@ class ImagesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->ImageService = new ImageService();
+        $this->ImageService = new ImageService(new ImageRepository);
     }
 
     /**
