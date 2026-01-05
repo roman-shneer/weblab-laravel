@@ -16,9 +16,6 @@
     @vite(['resources/js/app.ts', "resources/js/Pages/{$page['component']}.vue"])
     @inertiaHead
 </head>
-
-    app.blade.php
-    <hr />
 <body class="font-sans antialiased h-full">
     @inertia
 </body>

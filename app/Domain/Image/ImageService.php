@@ -1,10 +1,9 @@
 <?php
 namespace App\Domain\Image;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
+#use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\File;
 use App\Events\ImageChanged;
-
+use App\Domain\Image\Infrastructure\ImageRepository;
 final class ImageService
 {
     /**
@@ -13,23 +12,30 @@ final class ImageService
     private $name = 'Images Service';
 
 
+    public function __construct(
+        protected ImageRepository $imageRepository
+    ) {
+
+    }
+
+    /*
+
     public function getImageData(string $imagePath): string
     {
         return Storage::disk('public')->get("images/" . $imagePath);
-    }
+    }*/
 
 
     public function delete(string $imagePath)
     {
-        Log::info($this->name . __FUNCTION__, ['imagePath' => $imagePath]);
-        Storage::disk('public')->delete("images/" . $imagePath);
+        $this->imageRepository->delete($imagePath);
+
     }
 
     /* save image data to image path */
     public function saveData(string $imagePath, string $imageData)
     {
-        Log::info($this->name . __FUNCTION__, ['imagePath' => $imagePath]);
-        Storage::disk('public')->put("images/" . $imagePath, $this->prepareImageData($imageData));
+        $this->imageRepository->save($imagePath, $this->prepareImageData($imageData));
     }
 
     private function prepareImageData($imageData): string
@@ -49,7 +55,6 @@ final class ImageService
 
     public function deployRemoveImage(string|null $uid, string|null $imageData, string|null $imageToDelete)
     {
-        Log::info($this->name . __FUNCTION__, ['imageToDelete' => $imageToDelete]);
         if (!$this->isBase64Data($imageData)) {
             //its filename
             $imageURLStarts = env('APP_URL') . "storage/images/" . $uid . "/";
@@ -61,7 +66,7 @@ final class ImageService
         }
 
         $fileName = `images/` . $this->generateImageName($uid, $imageData);
-        File::makeDirectory(storage_path('app/public/images/' . $uid), 0777, true, true);
+        $this->imageRepository->makeUserDir($uid);
         event(new ImageChanged($fileName, $imageData, $imageToDelete));
         return $fileName;
 
@@ -70,8 +75,9 @@ final class ImageService
     public function saveImage($uid, $fileName, $imageData)
     {
         $fileName = `images/` . $fileName;
-        File::makeDirectory(storage_path('app/public/images/' . $uid), 0777, true, true);
-        Storage::disk(name: 'public')->put("images/" . $fileName, $imageData);
+        $this->imageRepository->makeUserDir($uid);
+        $this->imageRepository->save($fileName, $this->prepareImageData($imageData));
+        //Storage::disk(name: 'public')->put("images/" . $fileName, $imageData);
 
     }
     private function generateImageName(string $uid, string $imageData)
