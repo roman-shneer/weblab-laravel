@@ -1,0 +1,10 @@
+FROM mongo:latest
+# Your initialization script
+COPY ./mongo/scripts/docker-import.sh /docker-entrypoint-initdb.d/docker-import.sh
+COPY ./mongo/data/prints.json /import_data/prints.json
+COPY ./mongo/data/role_user.json /import_data/role_user.json
+COPY ./mongo/data/roles.json /import_data/roles.json
+COPY ./mongo/data/sessions.json /import_data/sessions.json
+COPY ./mongo/data/settings.json /import_data/settings.json
+COPY ./mongo/data/tasks.json /import_data/tasks.json
+COPY ./mongo/data/users.json /import_data/users.json
