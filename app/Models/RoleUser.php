@@ -5,7 +5,7 @@ use MongoDB\Laravel\Eloquent\Model;
 class RoleUser extends Model
 {
 
-    protected $connection = 'mongodb';
+    #protected $connection = 'mongodb';
     protected $table = 'role_user';
     protected $primaryKey = '_id';
     protected $keyType = 'string';

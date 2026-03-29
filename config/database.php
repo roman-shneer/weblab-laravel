@@ -138,7 +138,7 @@ return [
             'dsn' => env('DB_URL', 'mongodb://127.0.0.1:27017'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', 27017),
-            'database' => 'weblab',
+            'database' => 'weblab_test',
             'username' => env('DB_USERNAME'),
             'password' => env('DB_PASSWORD'),
             'options' => [

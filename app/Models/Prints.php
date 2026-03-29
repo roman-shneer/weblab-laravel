@@ -11,7 +11,7 @@ class Prints extends Model
 {
     use HasFactory, Notifiable;
     protected $table = 'prints';
-    protected $connection = 'mongodb';
+    #protected $connection = 'mongodb';
     public $timestamps = false;
     /**
      * The attributes that are mass assignable.

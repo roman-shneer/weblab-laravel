@@ -16,7 +16,7 @@ class User extends Authenticatable
 {
 
     use HasFactory, Notifiable, HasRoles;
-    protected $connection = 'mongodb';
+    #protected $connection = 'mongodb';
     protected $table = 'users';
     #protected $primaryKey = 'id';
     protected $keyType = 'string'; // 

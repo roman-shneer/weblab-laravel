@@ -13,7 +13,7 @@ class Setting extends Model
 {
     use HasFactory, Notifiable;
     protected $table = 'settings';
-    protected $connection = 'mongodb';
+    #protected $connection = 'mongodb';
     protected $keyType = 'string'; // 
     public $incrementing = false;
     #protected $primaryKey = 'id';

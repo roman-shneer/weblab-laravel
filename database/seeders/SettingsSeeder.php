@@ -12,6 +12,7 @@ class SettingsSeeder extends Seeder
      */
     public function run(): void
     {
+        /*
         $conn = new \mysqli('127.0.0.1', 'root', 'root', 'weblab');
 
         $result = $conn->query("SELECT * FROM settings");
@@ -24,6 +25,6 @@ class SettingsSeeder extends Seeder
             ];
             print_r($setting);
             EloquentSetting::create($setting);
-        }
+        }*/
     }
 }

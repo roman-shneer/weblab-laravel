@@ -15,7 +15,7 @@ class TaskSeeder extends Seeder
     public function run(): void
     {
         //import from mysql weblab database
-
+        /*
         $conn = new \mysqli('127.0.0.1', 'root', 'root', 'weblab');
         $result = $conn->query("SELECT * FROM tasks");
         foreach ($result->fetch_all(MYSQLI_ASSOC) as $row) {
@@ -35,6 +35,6 @@ class TaskSeeder extends Seeder
                 'updated_at' => Carbon::parse($row['updated_at']),
             ]);
 
-        }
+        }*/
     }
 }

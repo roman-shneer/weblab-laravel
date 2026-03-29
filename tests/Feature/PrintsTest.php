@@ -33,6 +33,7 @@ class PrintsTest extends TestCase
             'photo' => 'test_photo.jpg',
             'parents' => 'parent1,parent2',
             'task_id' => 0,
+            'exp_number' => 1
         ]);
     }
 
@@ -57,7 +58,8 @@ class PrintsTest extends TestCase
             'date' => now(),
             'photo' => 'test_photo.jpg',
             'parents' => 'parent1,parent2',
-            'task_id' => 0,            
+            'task_id' => 0,
+            'exp_number' => 1
         ]);
         #$this->assertNotNull($print);
         $this->assertEquals($this->title2, $print->getTitle());
@@ -113,9 +115,11 @@ class PrintsTest extends TestCase
             'photo' => 'test_photo.jpg',
             'parents' => 'parent1,parent2',
             'task_id' => 0,
+            'exp_number' => 1
         ]);
 
         $prints = $this->printsService->getUserPrints(uid: $user2->id);
+       
         $this->assertCount(0, $prints);
         $this->printsService->delete($print);
         #$user1->delete();

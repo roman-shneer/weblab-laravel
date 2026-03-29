@@ -14,7 +14,7 @@ class Task extends Model
     protected $primaryKey = "_id";
     protected $table = 'tasks';
     public $incrementing = true;
-    protected $connection = 'mongodb';
+    #protected $connection = 'mongodb';
 
     /**
      * The attributes that are mass assignable.

@@ -14,6 +14,7 @@ class RoleUserSeeder extends Seeder
      */
     public function run(): void
     {
+        /*
          $conn = new \mysqli('127.0.0.1', 'root', 'root', 'weblab');
 
         $result = $conn->query("SELECT * FROM role_user");
@@ -23,7 +24,7 @@ class RoleUserSeeder extends Seeder
                 'role_id' => (int)$row['role_id'],
                 'user_id' => isset($user->_id) ? $user->_id : null,
             ]);
-            
-        }
+
+        }*/
     }
 }

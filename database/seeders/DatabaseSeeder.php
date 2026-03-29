@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        /*
         $oldMysql = new \mysqli('127.0.0.1', 'root', 'root', 'weblab');
 
 
@@ -31,7 +32,7 @@ class DatabaseSeeder extends Seeder
             }
             echo "Migrated " . $result->num_rows . " records to $table collection.\n";
 
-        };
+        };*/
         $this->call([
             UserSeeder::class,
             PrintsSeeder::class,
@@ -41,7 +42,7 @@ class DatabaseSeeder extends Seeder
             RolesSeeder::class
             // You can add other seeders here if necessary
         ]);
-
+        /*
         $result = $oldMysql->query("SHOW TABLES");
         if ($result->num_rows > 0) {
 
@@ -51,6 +52,6 @@ class DatabaseSeeder extends Seeder
                 }
                 $migrateTable($row['Tables_in_weblab']);
             }
-        }
+        }*/
     }
 }
