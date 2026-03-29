@@ -51,17 +51,17 @@ services:
   #        - "3306:3306"      
   #      volumes:             
   #        - db_data:/var/lib/mysql
-  #        - ./docker-files:/docker-entrypoint-initdb.d
+  #        - ./docker-files:/docker-entrypoint-y.d
   #      attach: false
   mongodb:
         build:
             context: .
             dockerfile: Dockerfile.mongo
-        develop:
-          watch:
-            - action: rebuild
-              path: load-data.sh
-        image: mongo:latest
+        #develop:
+        #  watch:
+        #    - action: rebuild
+        #      path: load-data.sh
+        #image: mongo:latest
         container_name: weblab-node-mongodb
         ports:
           - "27017:27017"
@@ -72,12 +72,6 @@ services:
         restart: always
         volumes:
           - mongo_data:/data/db
-        #  - ./mongo/data/mycopedia.categories.json:/import_data/mycopedia.categories.json
-        #  - ./mongo/data/mycopedia.leads.json:/import_data/mycopedia.leads.json
-        #  - ./mongo/data/mycopedia.strains.json:/import_data/mycopedia.strains.json
-        #  - ./mongo/data/mycopedia.users.json:/import_data/mycopedia.users.json
-        #  - ./mongo/scripts/load-data.sh:/docker-entrypoint-initdb.d/load-data.sh                    
-     
           
 volumes:
   #db_data:

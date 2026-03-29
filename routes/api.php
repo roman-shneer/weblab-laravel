@@ -39,6 +39,7 @@ Route::group(['middleware' => ['auth']], function () {
 
 
     Route::get('/get_quota',[PrintsController::class, 'getQuota'])->name('print.getQuota');
+    Route::get('/get_exp_number', [PrintsController::class, 'getExpNumber'])->name('print.getExpNumber');
 
     Route::post('/export_tasks',[ExperimentsController::class, 'exportUserData'])->name('task.exportUserData');
 });

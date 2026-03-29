@@ -29,7 +29,7 @@ export default {
         <div class="sub-div">
             <h2><a href="/experiments">Experiments</a></h2>
             <p>A database of your experiments (finished and current) is based on container numbering. <br/>(Containers can be reused)</p>
-            <a href="/experiments" class="btn">Go to Experiments</a>
+            <a href="/experiments" class="btn">Go to Experiments</a>           
         </div>
         <div class="sub-div">
             <h2><a href="/prints">Prints</a></h2>

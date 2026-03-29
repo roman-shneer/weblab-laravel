@@ -24,16 +24,16 @@ import {divId, removeLines} from '../libraries/lines';
         </span>
     </div>
     <SearchForm @filterPrints="filterPrints"/>
-    <div class="btn-box">                
+    <div class="btn-box" v-if="max_id>0">                
         <button class="btn" @click="exportData">Export</button>
         <button class="btn" @click="initImport">Import</button>
         <input type="file" @change="importMyData" ref="importInput" style="display:none;"/>
         <button class="btn" @click="dropAll">Drop All</button>
-        <button @click="showForm = true;editItem={};" class="btn new_btn">Add New Print</button>        
+        <button @click="addNewPrint" class="btn new_btn">Add New Print ({{max_id}})</button>        
     </div>  
     <hr/>   
     <div v-if="error!=null">{{error}}</div>           
-    <editForm v-if="showForm" :editItem="editItem" @cancel-edit="showForm = false" @fetchPrints="fetchPrints" @getUserQuota="getUserQuota" :key="componentFormKey" :quota="quota"/>
+    <editForm v-if="showForm" :editItem="editItem" @cancel-edit="showForm = false" @fetchPrints="fetchPrints" @getUserQuota="getUserQuota" @getExpNumber="getExpNumber" :key="componentFormKey" :quota="quota"/>
     <div class="tree-box-container">
         <div class="tree-box">
             <itemsList v-if="items.length>0" :items="filterItems(items)" :key="componentKey" @edit-item="onEditItem" :theParent="0" ></itemsList>
@@ -56,7 +56,7 @@ export default {
             items: [] as Array<{ id: number;[key: string]: any }>,  
             itemsToShow:[] as Array<{ id: number;[key: string]: any }>,  
             filter:{
-                id:'',
+                exp_number:'',
                 title:'',
                 date:'',
                 task_id:''
@@ -70,7 +70,8 @@ export default {
             },
             quotaUsedWidth:0,
             quotaWidth:100,
-            flashMessage:''
+            flashMessage:'',
+            max_id:0
         }
     },
 
@@ -79,6 +80,7 @@ export default {
     mounted() {
         this.fetchPrints();      
         this.getUserQuota();
+        this.getExpNumber();
         this.handlerExperimentCreate();  
         
     },
@@ -92,10 +94,17 @@ export default {
     },
 
     methods: {
+
+        addNewPrint(){
+
+            this.editItem={exp_number:this.max_id};
+            this.showForm=true;
+        },
+
         filterItems(items){
-           
+           console.log("FilterItems", this.filter);
             let newItems=items.values().toArray();
-            ['id','title','date','task_id'].forEach((fname)=>{
+            ['exp_number','title','date','task_id'].forEach((fname)=>{
                 if(this.filter[fname]!=''){
                 newItems=newItems.filter((s)=>s[fname]==this.filter[fname]);
                 }
@@ -105,6 +114,7 @@ export default {
 
         filterPrints(params){
             removeLines();   
+           
             this.filter=params;
             this.componentKey++;            
         },
@@ -116,9 +126,16 @@ export default {
             }, 5000)
         },
 
+        getExpNumber(){
+            
+            axiosPro.get('/get_exp_number', {}, (response) => { 
+                this.max_id=response.data.exp_number;
+            });
+        },
+
         getUserQuota(){
             axiosPro.get('/get_quota', {}, (response) => { 
-                this.quota=response.data;
+                this.quota=response.data;                               
                 this.quotaUsedWidth=this.quota.used*100/this.quota.quota;              
                 if(this.quotaUsedWidth>100){
                     this.quotaUsedWidth=100;
@@ -224,6 +241,7 @@ export default {
                     date:new Date().toISOString().substr(0,10),
                     photo:'',
                     task_id:0,
+                    exp_number:this.max_id
                 };
             }
             this.componentFormKey++;        

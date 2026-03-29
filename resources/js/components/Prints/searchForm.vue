@@ -4,8 +4,8 @@
         <div class="filter-form" v-if="showForm">
             <div>
                 <label>Id</label>
-                <input type="number" placeholder="id" v-model="id"/>
-                <span class="clr" @click="id=''">+</span> 
+                <input type="number" placeholder="id" v-model="exp_number"/>
+                <span class="clr" @click="exp_number=''">+</span> 
             </div>
             <div>
                 <label>Title</label>
@@ -38,7 +38,7 @@ export default {
     'name':'SearchForm',
     data(){
         return {
-            id:'',
+            exp_number:'',
             title:'',
             date:'',
             task_id:'',
@@ -49,7 +49,7 @@ export default {
         
         search(){
             const params = {
-                id:this.id,
+                exp_number:this.exp_number,
                 title: this.title,
                 date: this.date,
                 task_id:this.task_id

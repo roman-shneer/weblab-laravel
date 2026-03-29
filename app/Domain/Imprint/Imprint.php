@@ -14,8 +14,10 @@ class Imprint
     private $user_id;
     private $task_id;
 
+    private $exp_number;
 
-    public function __construct($id, $title, $description, $photo, $date, $parents, $user_id, $task_id = null)
+
+    public function __construct($id, $title, $description, $photo, $date, $parents, $user_id, $task_id = null, $exp_number)
     {
         $this->id = $id;
         $this->title = $title;
@@ -24,7 +26,8 @@ class Imprint
         $this->date = $date;
         $this->parents = $parents;
         $this->user_id = $user_id;
-        $this->task_id = $task_id;        
+        $this->task_id = $task_id;
+        $this->exp_number = $exp_number;
     }
 
     public function getId()
@@ -84,7 +87,8 @@ class Imprint
             'date' => (string) $this->date,
             'parents' => (string) $this->parents,
             'task_id' => $this->task_id,
-            'user_id' => $this->user_id
+            'user_id' => $this->user_id,
+            'exp_number' => $this->exp_number
         ];
     }
 }

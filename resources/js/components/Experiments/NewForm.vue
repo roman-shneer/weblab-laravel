@@ -10,7 +10,7 @@ const $emit = defineEmits(["closeForm"]);
         <div class="overfloweble">
             <table class="table-edit">
                 <tbody>
-                    <tr>
+                    <tr class="tr-exp_number">
                         <td>Exp. Id<br/><small>container id</small></td>
                         <td>
                             <input type="text" name="exp_number" @change="change_value" :value="state.exp_number" class="input" placeholder="Numbers,comma separated"/>
@@ -20,7 +20,7 @@ const $emit = defineEmits(["closeForm"]);
                     <tr>
                         <td>Title</td>
                         <td>
-                            <input type="text" name="title" @change="change_value" :value="state.title" class="input"/>
+                            <input type="text" name="title" @change="change_value" :value="state.title" class="input" style="text-transform:uppercase"/>
                             <div class="note">use short names</div>
                         </td>
                     </tr>
@@ -194,6 +194,7 @@ export default {
 }
 </script>
 <style scoped>
+
 .input{
     padding:1px 5px;
 }
@@ -259,7 +260,7 @@ export default {
     margin-bottom: 1vh;
 }
 .table-edit input[type="date"]{
-    width: 40%;
+    width: 50%;
 }
 
 .table-edit input[type="time"]{

@@ -7,7 +7,12 @@ import axiosPro from '../../libraries/axiosPro';
 <template>
     
     <div className="new-form">       
-        <div v-if="errorMessage!=null" class="error-msg">{{errorMessage}}</div> 
+        <div v-if="errorMessage!=null" class="error-msg">{{errorMessage}}</div>
+        <div>{{id}}</div> 
+        <div>
+            <label>ID</label>
+            <input type="text" name="exp_number" v-model="exp_number" class="form-input" placeholder="Enter Id"/>               
+        </div>
         <div>
             <label>Title</label>
             <input type="text" name="title" v-model="title" class="form-input" placeholder="Enter Title"/>               
@@ -45,7 +50,7 @@ export default {
     props: ['editItem','quota'],
     data() {
         const editItem = this.editItem || {};
-        console.log("editForm.vue editItem:",editItem.parents);
+        console.log("editForm.vue editItem:",editItem);
         return {
             title:editItem.title || '',
             description:editItem.description || '',
@@ -54,6 +59,7 @@ export default {
             photoLoaded:false,
             parents:editItem.parents || 0,
             id:editItem.id || 0,
+            exp_number:editItem.exp_number||0,
             task_id:editItem.task_id || 0,
             errorMessage:null,
             quotaReached:this.quota.used>this.quota.quota
@@ -121,7 +127,8 @@ export default {
                 date: this.date,
                 photo: this.getImageDataUrl(),
                 parents: this.parents,
-                task_id:this.task_id
+                task_id:this.task_id,
+                exp_number:this.exp_number,
             };
            if(this.validate(itemData)===false){
                 return;
@@ -130,6 +137,7 @@ export default {
                 this.$emit('cancel-edit');
                 this.$emit('fetchPrints');             
                 this.$emit('getUserQuota');    
+                this.$emit('getExpNumber'); 
             });
             
         },

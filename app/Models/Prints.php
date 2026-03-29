@@ -26,7 +26,8 @@ class Prints extends Model
         'photo',
         'parents',        
         'user_id',
-        'task_id'
+        'task_id',
+        'exp_number'
     ];
 
     public function task()

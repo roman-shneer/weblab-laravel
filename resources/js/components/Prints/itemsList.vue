@@ -19,7 +19,7 @@ import {renderDate} from "../../libraries/myDate";
             <div class="image-container">
               <img :src="item.photo" class="item-photo" :title="item.description"/>
             </div>
-            <div>{{ item.title }}</div>
+            <div>({{item.exp_number}}) {{ item.title }}</div>
             <div>
               <small>{{ item.date.split("-").reverse().join("-") }}</small>
             </div>

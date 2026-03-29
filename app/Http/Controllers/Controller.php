@@ -16,9 +16,11 @@ class Controller extends BaseController
     }
     protected function uid(){
         $requestUid = request()->get('test_user_session');
+       
         if ($requestUid != null && $this->userService->getRole() === 'admin') {
             return $requestUid;
         } else {
+           
             return Auth::id();
         }
     }

@@ -20,15 +20,25 @@ class PrintsController extends Controller
     }
 
 
+    public function getExpNumber(Request $request)
+    {
+        $uid = $this->uid();
+        $exp_number = $this->ImprintService->getNextPrintId($uid);
+        return json_encode([
+            'exp_number' => $exp_number
+        ]);
+    }
 
     public function getQuota(Request $request)
     {
         $uid = $this->uid();
         $data = $this->userService->getCurrectUser($uid);
         $size = number_format($data['used'] / (1024 * 1024), 2);
+
         return json_encode([
             'used' => $size,
-            'quota' => $data['quota']
+            'quota' => $data['quota'],
+
         ]);
     }
 
@@ -66,6 +76,8 @@ class PrintsController extends Controller
             }
 
         }
+       
+
         $this->ImprintService->save($uid, $all);
 
         return json_encode([
@@ -90,8 +102,9 @@ class PrintsController extends Controller
 
     public function getAll(Request $request)
     {
-        #dd($request->get('test_user_session'));
+       
         $uid = $this->uid();
+      
         $imprints = $this->ImprintService->getUserPrintsWithTasks($uid);
        
         $imprints = array_map(function ($item) {

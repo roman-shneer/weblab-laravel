@@ -13,11 +13,21 @@ class ImprintService{
 
     }
 
+    public function getNextPrintId(string $uid)
+    {
+        $maxId = $this->imprintRepository->getLastPrintId($uid);
+        if ($maxId == null) {
+            $maxId = 0;
+        }
+        return $maxId + 1;
+    }
+
 
     public function getUserPrint(string $uid, string $id)
     {
         return $this->imprintRepository->getUserPrint($uid, $id);
     }
+
 
     public function save($uid, $all)
     {
@@ -32,7 +42,8 @@ class ImprintService{
             $all['date'],
             $all['parents'],
             $uid,
-            $all['task_id']  
+            $all['task_id'],
+            $all['exp_number']
         );
        
         $savedPrint = $this->imprintRepository->save($print);
@@ -44,7 +55,8 @@ class ImprintService{
             $savedPrint['date'],
             $savedPrint['parents'],
             $savedPrint['user_id'],
-            $savedPrint['task_id']
+            $savedPrint['task_id'],
+            $savedPrint['exp_number'],
         );
     }
 

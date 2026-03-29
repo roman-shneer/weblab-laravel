@@ -22,10 +22,4 @@ mongoimport --uri "$URI" --collection settings --file /import_data/settings.json
 mongoimport --uri "$URI" --collection tasks --file /import_data/tasks.json
 mongoimport --uri "$URI" --collection users --file /import_data/users.json
 
-#mongorestore --uri "mongodb://node:node@localhost:27017/mycopedia" /import_data/categories.bson
-#mongorestore --uri "mongodb://node:node@localhost:27017/mycopedia" /import_data/leads.bson
-#mongorestore --uri "mongodb://node:node@localhost:27017/mycopedia" /import_data/strains.bson
-#mongorestore --uri "mongodb://node:node@localhost:27017/mycopedia" /import_data/suggestions.bson
-#mongorestore --uri "mongodb://node:node@localhost:27017/mycopedia" /import_data/users.bson
-
 
