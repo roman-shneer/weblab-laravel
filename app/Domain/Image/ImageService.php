@@ -122,6 +122,7 @@ final class ImageService
 
     public function getUserImages(string $userId, $shortFormat = false): array
     {
+        
         $userPath = storage_path('app/public/images/' . $userId);
         $images = [];
         if (File::exists($userPath)) {

@@ -4,23 +4,43 @@ const axiosPro = {
         params = this.management(params);
         axios
             .get(url + '?' + new URLSearchParams(params).toString())            
-            .then(callback);
+            .then(callback)
+            .catch(error => {
+                if (error.response) {
+                    alert(error.response.data.message);
+                }
+            });
     },
     post: function (url: string, params: any, callback: any) {
         params = this.management(params);
         axios.post(url, params)
             .then(callback)
+            .catch(error => {
+                if (error.response) {
+                    alert(error.response.data.message);
+                }
+            });
     },
     put: function (url: string, params: any, callback: any) {
         params = this.management(params);
         axios.put(url, params)
             .then(callback)
+            .catch(error => {
+                if (error.response) {
+                    alert(error.response.data.message);
+                }
+            })
     },
     delete: function (url: string, params: any, callback: any) {
         params = this.management(params);
         axios
             .delete(url + '?' + new URLSearchParams(params).toString())
             .then(callback)
+            .catch(error => {
+                if (error.response) {
+                    alert(error.response.data.message);
+                }
+            })
     },
     go: function (url: string, localStorageKey?:string, localStorageValue?:any) { 
         if(localStorageKey && localStorageValue){

@@ -133,7 +133,7 @@ export default {
            if(this.validate(itemData)===false){
                 return;
             }
-            axiosPro.post('/print_save', itemData, (response) => {                 
+            axiosPro.post('/print_save', itemData, (response) => {                
                 this.$emit('cancel-edit');
                 this.$emit('fetchPrints');             
                 this.$emit('getUserQuota');    

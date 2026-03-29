@@ -9,6 +9,7 @@ use App\Events\ImageChanged;
 use App\Domain\Image\ImageService;
 use App\Domain\User\UserService;
 use App\Domain\Imprint\ImprintService;
+use App\Http\Requests\StorePrintRequest;
 
 class PrintsController extends Controller
 {
@@ -42,7 +43,7 @@ class PrintsController extends Controller
         ]);
     }
 
-    public function save(Request $request)
+    public function save(StorePrintRequest $request)
     {
         $uid = $this->uid();
         $all = $request->all();
