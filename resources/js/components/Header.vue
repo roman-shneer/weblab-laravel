@@ -4,7 +4,7 @@ import Navigator from '../components/Navigator.vue';
 import axiosPro from '../libraries/axiosPro';
 </script>
 <template>    
-    <header>
+    <header class="header">
         <div class="header-container">            
             <h1><a href="/home" >{{title}}</a></h1>  
             <span class="header-right">
@@ -41,7 +41,16 @@ export default {
     }
 };
 </script>
+<style>
+.h1{
+    font-weight:bold;
+    font-size:150%;
+}
+</style>
 <style scoped>
+.header{
+    z-index:9999;
+}
 .header-right{
     display:block;
     font-size:14px;

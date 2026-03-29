@@ -8,7 +8,6 @@ import axiosPro from '../../libraries/axiosPro';
     
     <div className="new-form">       
         <div v-if="errorMessage!=null" class="error-msg">{{errorMessage}}</div>
-        <div>{{id}}</div> 
         <div>
             <label>ID</label>
             <input type="text" name="exp_number" v-model="exp_number" class="form-input" placeholder="Enter Id"/>               
@@ -177,12 +176,12 @@ h1{
     text-align:center;
 }
 .new-form { 
-    position:fixed;
+    position:absolute;
     top:10%;
     left:30%;
     border:solid black 1px;
     padding:20px;
-    z-index:99999;
+    z-index:1;
     box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);
     background:white;
     border-radius:10px;

@@ -9,7 +9,7 @@ import {divId, removeLines} from '../libraries/lines';
 <template>
    <Header title="WebLab - Prints" :role="role"></Header>
    <div v-if="flashMessage.length > 0" class="flashMessage">{{ flashMessage }}</div>
-   <div class="prints-container">
+   <div class="prints-container">   
     <div>
         <label class="quota-label">Disc usage:</label>
         <span class="quota-graph">
@@ -46,6 +46,7 @@ import {divId, removeLines} from '../libraries/lines';
 <script lang="ts">
 //import {useTemplateRef} from 'vue';
 import {downloadData, importData} from '../libraries/myData.ts';
+
 export default {
     props:['error',"role"],
     data() {
@@ -94,6 +95,7 @@ export default {
     },
 
     methods: {
+
 
         addNewPrint(){
 

@@ -37,7 +37,16 @@ Route::group(['middleware' => ['auth']], function () {
         return Inertia\Inertia::render('Prints', ['role' => UserService::getRole()]);
     });
 });
-
+Route::get('/tips_prints', function (Request $request) {
+    return Inertia\Inertia::render('TipsPrints', ['role' => UserService::getRole()]);
+});
+Route::get('/tips_experiments', function (Request $request) {
+    $statuses = json_decode(env('MIX_EXPERIMENT_STATUSES'), true);
+    return Inertia\Inertia::render('TipsExperiments', [
+        'statuses' => $statuses,
+        'role' => UserService::getRole()
+    ]);
+});
 #\Spatie\Permission\Middleware\RoleMiddleware::using(role: 'admin')
 Route::group(['middleware' => ['auth', 'admin.requests']], function () {
     #echo "middleware ok<hr>";
