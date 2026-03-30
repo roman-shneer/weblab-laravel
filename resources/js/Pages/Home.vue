@@ -1,21 +1,42 @@
 <script setup lang="ts">
 import Header from '../components/Header.vue';
+import Promo from '../components/Promo.vue';
+import Registration from '../components/User/Registration.vue';
+import Login from '../components/User/Login.vue';
 </script>
 <script lang="ts">
 
 export default {
-    props:['role'],
+    props:['role', 'auth'],
     data(){
-        console.log(this.role);
+        console.log(this.role, this.auth);
         return {
 
         };
+    },
+    methods: {
+        hightline(div:HTMLElement){
+            div?.scrollIntoView({ behavior: "smooth" });
+            div.style.backgroundColor="lightyellow";
+            setTimeout(() => {
+                div.style.backgroundColor="white";
+            }, 1000);
+        },
+        gotoreg(){
+            this.hightline(document.getElementById("register"));
+            
+        },
+        gotologin(){
+            this.hightline(document.getElementById("login"));
+        }    
+
+        
     },
 
     components: {
       
         Header,
-       
+        Promo,
     },
 
     mounted() {
@@ -24,64 +45,38 @@ export default {
 }
 </script>
 <template>
-    <Header title="WebLab" :role="role"></Header>
-    <div class="main-div">
-        <div class="sub-div">
-            <h2><a href="/experiments">Experiments</a></h2>
-            <p>A database of your experiments (finished and current) is based on container numbering. <br/>(Containers can be reused)</p>
-            <a href="/experiments" class="btn">Go to Experiments</a>           
-            <a href="/tips_experiments" class="btn">How to use Experiments</a>
+    <Header title="WebLab - The growers home" :role="role" :auth="auth"></Header>    
+    <br/>
+    <div class="definition main-div">
+        <p>Open source system for manage Biology Laboratory experiments.</p>                
+        <p v-if="!auth"><a @click="gotoreg" href="javascript://" class="reg_link">Free registration</a> or <a @click="gotologin" href="javascript://" class="reg_link">Sign in</a></p>
+    </div>
+     <Promo :auth="auth"/>
+     <div class="main-div" v-if="!auth">         
+        <div class="sub-div white-bg" id="register">
+            <Registration/>
         </div>
-        <div class="sub-div">
-            <h2><a href="/prints">Prints</a></h2>
-            <p>A database of your experiment results: This is a chronology of the fruits obtained and the prints taken from them.</p>
-            <p>The goal is to track genetic changes over several generations.</p>
-            <a href="/prints" class="btn">Go to Prints</a>
-            <a href="/tips_prints" class="btn">How to use Prints</a>
+        <div class="sub-div white-bg" id="login">             
+            <Login/>
         </div>
-        
-    </div>    
-    
-   
+     </div>
+     <br/>
+     <br/>
 </template>
-<style>
-body {
-    padding: 0;
-    margin: 0;
-    background-color: #f2f2f2;
-}
-</style>
 <style scoped>
-
-.main-div{
-    margin: 100px auto 0 auto;
-    border:solid black 1px;
-    top:0;
-    width:1200px;
-    display:flex; 
-    justify-content: space-around;
-}
-.sub-div{
-    width:50%;
-    margin:10px;
-    padding:20px;
-    border:solid gray 1px;
-}
-.sub-div h2 a{
-    text-decoration: none;
-    color: black;
-    font-weight: bold;
-}
-@media only screen and (max-width: 600px) {
-    .main-div{
-        width:100%;
-        flex-direction: column;
-        margin-top:80px;
-    }
-    .sub-div{
-        width:90%;
-        margin:10px auto;
+   
+    h1{
+        text-align: center;
+        font-size: 150%;
     }
 
-}
+    
+    nav a{
+        padding:1em;
+    }
+    .reg_link{
+        color:blue;
+        text-decoration: underline;
+    }
+   
 </style>

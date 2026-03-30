@@ -10,7 +10,7 @@ import {renderDate, renderTime} from '../libraries/myDate';
 <script lang="ts">
 import {downloadData, importData} from '../libraries/myData.ts';
 export default {
-    props:['statuses','role'],
+    props:['statuses','role','auth'],
  
     data() {        
         return {
@@ -223,7 +223,7 @@ export default {
 }
 </script>
 <template>
-    <Header title="WebLab - Experiments" :role="role"></Header>
+    <Header title="WebLab - Experiments" :role="role" :auth="auth"></Header>
     <div v-if="flashMessage.length > 0" class="flashMessage">{{ flashMessage }}</div>
     <div class="items-list">
         <SearchForm :statuses="statuses" :searchFormAttributes="searchFormAttributes" @search="search" />

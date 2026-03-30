@@ -9,3 +9,55 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+.form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.btn-primary {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8;
+}
+
+.btn-primary:disabled {
+    background-color: #93c5fd;
+    cursor: not-allowed;
+}
+
+.white-bg {
+    background-color: white;
+    border-radius: 8px;
+}
+
+.definition {
+    color: navy;
+    padding: 2em;
+    width: 800px;
+    margin: 0 auto;
+    border: dotted navy 1px;
+    display: block !important;
+    text-align: center;
+}
+
+@media only screen and (max-width: 600px) {
+    .header {
+        width: 100%;
+    }
+
+    .definition {
+        width: 90%;
+
+    }
+}

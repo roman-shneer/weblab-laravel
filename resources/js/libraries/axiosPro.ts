@@ -52,7 +52,7 @@ const axiosPro = {
         const csrfMeta = document.querySelector('meta[name="csrf-token"]');
         const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
         axiosPro.post('/logout', { csrf: csrfToken }, () => { 
-            this.go("/login");
+            this.go("/");
         });
     },
     testUid: {

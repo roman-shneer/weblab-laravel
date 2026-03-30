@@ -6,23 +6,27 @@ import axiosPro from '../libraries/axiosPro';
 <template>    
     <header class="header">
         <div class="header-container">            
-            <h1><a href="/home" >{{title}}</a></h1>  
-            <span class="header-right">
+            <h1><a href="/" >{{title}}</a></h1>  
+            
+            <span class="header-right" v-if="auth">
                 <a href="/experiments" class="reg_link">Experiments</a>&nbsp;|&nbsp;
                 <a href="/prints" class="reg_link" >Prints</a>&nbsp;|&nbsp;
                 <span v-if="role=='admin'">
                     <a href="/admin_users" :class="renderClassUsers()" >Users</a>&nbsp;|&nbsp;
                 </span>
-                <a href="#" class="reg_link" @click="axiosPro.logout">Logout</a>
-            </span>                  
+                <a href="#" class="reg_link" @click="axiosPro.logout">Logout</a>                            
+            </span>      
+            <span class="header-right" v-if="!auth">            
+                <a href="/#login" class="reg_link">Login</a>&nbsp;|&nbsp;
+                <a href="/#register" class="reg_link">Register</a>
+            </span>
         </div>        
     </header>
-    <Navigator :encryptionStatus="encryptionStatus" v-if="showNavigator"></Navigator>
 </template>
 <script lang="ts">
 
 export default {
-    props: ['title','role'],
+    props: ['title','role','auth'],
     data() {
       
         return {
@@ -46,11 +50,8 @@ export default {
     font-weight:bold;
     font-size:150%;
 }
-</style>
-<style scoped>
-.header{
-    z-index:9999;
-}
+
+
 .header-right{
     display:block;
     font-size:14px;
@@ -63,14 +64,11 @@ header{
     text-align: center;
     background: dimgray;
     color: white;
-    position:fixed;
     width:100%;
     top:0;    
-    z-index: 1;
+   z-index:9999;
 }
-header .encrypted{
-    float:left;
-}
+
 .header-container{
     width:60vw;
     margin: 0 auto;

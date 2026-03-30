@@ -7,7 +7,7 @@ import axiosPro from '../libraries/axiosPro';
 import {divId, removeLines} from '../libraries/lines';
 </script>
 <template>
-   <Header title="WebLab - Prints" :role="role"></Header>
+   <Header title="WebLab - Prints" :role="role" :auth="auth"></Header>
    <div v-if="flashMessage.length > 0" class="flashMessage">{{ flashMessage }}</div>
    <div class="prints-container">   
     <div>
@@ -48,7 +48,7 @@ import {divId, removeLines} from '../libraries/lines';
 import {downloadData, importData} from '../libraries/myData.ts';
 
 export default {
-    props:['error',"role"],
+    props:['error',"role","auth"],
     data() {
        
         return {

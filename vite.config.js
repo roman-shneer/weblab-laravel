@@ -9,7 +9,8 @@ export default defineConfig({
             input: [
                 'resources/sass/app.scss',
                 'resources/js/app.ts',
-                'resources/css/app.css'
+                'resources/css/app.css',
+
             ],
             refresh: true,
         }),

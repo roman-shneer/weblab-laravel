@@ -4,7 +4,7 @@ import axiosPro from '../libraries/axiosPro';
 import {renderDate} from '../libraries/myDate';
 </script>
 <template>
-    <Header title="WebLab - Admin" :role="role"></Header>
+    <Header title="WebLab - Admin" :role="role" :auth="auth"></Header>
     <h1>Admin</h1>
     <div v-if="editUser!=null" class="edit-form">
         <div style="text-align:right">
@@ -93,7 +93,7 @@ import {renderDate} from '../libraries/myDate';
 const testSessionKey='test_user_session';
 export default {
     name:'Admin',
-    props:['role'],
+    props:['role','auth'],
     data(){
         return {
             users:[],

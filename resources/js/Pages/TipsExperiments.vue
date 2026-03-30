@@ -9,7 +9,7 @@ import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 
 export default {
-    props:['role','statuses'],
+    props:['role','statuses','auth'],
     data(){
         console.log(this.role);
         return {
@@ -107,7 +107,7 @@ export default {
 }
 </script>
 <template>
-    <Header title="WebLab" :role="role"></Header>
+    <Header title="WebLab" :role="role"  :auth="auth"></Header>
     <div class="main-div">
         
         <div class="sub-div tips">
@@ -127,8 +127,9 @@ export default {
             <p>Have fun</p>
             <br/>
             <div>
-                <a href="/home" class="btn">Back</a>
-                <a href="/experiments" class="btn">Go to Experiments</a>
+                <a href="/" class="btn">Back</a>
+                <a href="/experiments" class="btn" v-if="auth">Go to Experiments</a>
+                <a href="/#login" class="btn" v-if="!auth">Go to Experiments</a>
             </div>
             <br/>
         </div>               
@@ -206,7 +207,7 @@ body {
         margin-top:80px;
     }
     .sub-div{
-        width:90%;
+        width:100%;
         margin:10px auto;
     }
 
