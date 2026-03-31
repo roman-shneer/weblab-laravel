@@ -48,7 +48,8 @@ export default {
     <Header title="WebLab - The growers home" :role="role" :auth="auth"></Header>    
     <br/>
     <div class="definition main-div">
-        <p>Open source system for manage Biology Laboratory experiments.</p>                
+        <h1>Open-Source Laboratory Information Management System (LIMS) for Biological Research</h1>                
+        <p>Streamline Your Biology Workflow: Open-Source Experiment Management.</p>
         <p v-if="!auth"><a @click="gotoreg" href="javascript://" class="reg_link">Free registration</a> or <a @click="gotologin" href="javascript://" class="reg_link">Sign in</a></p>
     </div>
      <Promo :auth="auth"/>
