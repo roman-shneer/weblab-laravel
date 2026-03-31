@@ -52,6 +52,11 @@ export default {
         <p v-if="!auth"><a @click="gotoreg" href="javascript://" class="reg_link">Free registration</a> or <a @click="gotologin" href="javascript://" class="reg_link">Sign in</a></p>
     </div>
      <Promo :auth="auth"/>
+     <div class="main-div" v-if="auth">
+        <div class="sub-div white-bg">
+            <h1>You are logged in, let's start work</h1>
+        </div>        
+     </div>
      <div class="main-div" v-if="!auth">         
         <div class="sub-div white-bg" id="register">
             <Registration/>

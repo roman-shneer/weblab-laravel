@@ -23,6 +23,9 @@ import {divId, removeLines} from '../libraries/lines';
             <div class="quota-graph-text" :style="`width:${quotaUsedWidth}%;`">{{quota.used}}mb</div>
         </span>
     </div>
+    <div style="text-align:right">
+        <a href="/tips_prints" class="link">How its works?</a>
+    </div>
     <SearchForm @filterPrints="filterPrints"/>
     <div class="btn-box" v-if="max_id>0">                
         <button class="btn" @click="exportData">Export</button>
@@ -44,7 +47,6 @@ import {divId, removeLines} from '../libraries/lines';
 </template>
 
 <script lang="ts">
-//import {useTemplateRef} from 'vue';
 import {downloadData, importData} from '../libraries/myData.ts';
 
 export default {

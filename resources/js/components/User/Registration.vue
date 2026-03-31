@@ -25,26 +25,7 @@ const submit = async () => {
             console.log("Произошла ошибка:", errors);
         }
      });
-        /*
-    try {
-        const response = await axios.post('/register-api', form.data());
-        
-        // Успех: тут ваш JS код (например, показать уведомление или очистить форму)
-        console.log('Успех:', response.data);
-        form.reset();
-        alert(response.data.message || 'Registration successful!');
-        
-    } catch (error) {
-        // Ошибка: если статус 422, Laravel пришлет ошибки в error.response.data.errors
-        if (error.response && error.response.status === 422) {
-            form.setError(error.response.data.errors);
-        } else {
-            console.error('Системная ошибка:', error);
-        }
-    } finally {
-        form.processing = false;
-        form.reset('password', 'password_confirmation');
-    }*/
+     
 };
 </script>
 
@@ -53,13 +34,7 @@ const submit = async () => {
         <div class="header">
             <h3>Sign Up</h3>          
         </div>
-        <form @submit.prevent="submit">
-        <!--div class="form-group">
-            <label for="name">Name</label>
-            <input v-model="form.name" id="name" name="name" type="text" autocomplete="name"/>
-            <div v-if="form.errors.name" style="color: red">{{ form.errors.name }}</div>
-        </div-->
-
+        <form @submit.prevent="submit">       
         <div>
             <label for="email">Email</label>
             <input v-model="form.email" type="email" id="email" name="email" autocomplete="username"/>            

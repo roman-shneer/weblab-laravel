@@ -4,18 +4,13 @@ import axiosPro from '../libraries/axiosPro';
 import {renderDate} from '../libraries/myDate';
 </script>
 <template>
-    <Header title="WebLab - Admin" :role="role" :auth="auth"></Header>
-    <h1>Admin</h1>
+    <Header title="WebLab - Admin" :role="role" :auth="auth"></Header>    
     <div v-if="editUser!=null" class="edit-form">
         <div style="text-align:right">
             <button @click="editUser=null">close</button>        
         </div>
         <table>
-            <tbody>
-                <tr>
-                    <td><label>Name</label></td>
-                    <td>{{editUser.name}}</td>
-                </tr>
+            <tbody>                
                 <tr>
                     <td><label>Email</label></td>
                     <td>{{editUser.email}}</td>
@@ -63,7 +58,6 @@ import {renderDate} from '../libraries/myDate';
         <tbody>
             <tr>
                 <th>Id</th>
-                <th>Name</th>
                 <th>Email</th>
                 <th>Created</th>
                 <th>Updated</th>
@@ -73,8 +67,7 @@ import {renderDate} from '../libraries/myDate';
                 <th>&nbsp;</th>
             </tr>
             <tr v-for="user in users">
-                <td>{{user.id}}</td>
-                <td>{{user.name}}</td>
+                <td>{{user.id}}</td>                
                 <td>{{user.email}}</td>
                 <td>{{renderDate(user.created_at)}}</td>
                 <td>{{renderDate(user.updated_at)}}</td>
@@ -114,8 +107,7 @@ export default {
         edit(uid){
             const user=this.users.filter((u)=>u.id==uid)[0];
             this.editUser={
-                id:user.id,
-                name:user.name,
+                id:user.id,               
                 email:user.email,
                 admin:user.roles.includes('admin'),
                 quota:user.quota

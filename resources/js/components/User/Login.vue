@@ -21,7 +21,7 @@ const submit= async ()  => {
     loginForm.clearErrors();
     try {
         // Отправляем обычный AJAX запрос
-        const response = await axios.post('/login', loginForm.data());
+        const response = await axios.post('/login-api', loginForm.data());
         console.log("Ответ от сервера:", response);
         window.location.reload();
     } catch (error) {

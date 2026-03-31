@@ -21,8 +21,7 @@ class AdminController extends Controller
 
         $users=array_map(fn($u)=>[
                 'id'=>$u['id'],
-                'email'=>$u['email'],
-                'name'=>$u['name'],
+                'email' => $u['email'],
                 'created_at' => $u['created_at'] ?? now(),
                 'updated_at' => $u['updated_at'] ?? now(),
                 'images'=>$this->ImageService->assignDiscUsage($u['id']),

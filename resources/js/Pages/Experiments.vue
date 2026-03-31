@@ -226,7 +226,10 @@ export default {
     <Header title="WebLab - Experiments" :role="role" :auth="auth"></Header>
     <div v-if="flashMessage.length > 0" class="flashMessage">{{ flashMessage }}</div>
     <div class="items-list">
-        <SearchForm :statuses="statuses" :searchFormAttributes="searchFormAttributes" @search="search" />
+        <div style="text-align:right">
+            <a href="/tips_experiments" class="link">How its works?</a>
+        </div>
+        <SearchForm :statuses="statuses" :searchFormAttributes="searchFormAttributes" @search="search" />         
         <NewForm :editItem="editItem" :editSubitemId="editSubitemId" :subitems="subitems" :statuses="statuses" v-if="showForm" @closeForm="closeForm"
             @search="search" @saveForm="saveForm" />
         <br />
