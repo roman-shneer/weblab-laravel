@@ -26,7 +26,7 @@ class AdminController extends Controller
                 'updated_at' => $u['updated_at'] ?? now(),
                 'images'=>$this->ImageService->assignDiscUsage($u['id']),
                 'roles' => $u['role'],
-                'quota' => $u['settings']['user_quota'],
+                'quota' => $u['settings']['user_quota'] ?? 10,
             ]
         ,$users);
        
