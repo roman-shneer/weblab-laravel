@@ -138,7 +138,7 @@ class TaskRepository implements TaskRepositoryInterface {
     }
 
 
-    public function aggregated(string $uid, $exp_number = null, $title = null, $status = null, $source = null, $date = null): array
+    public function aggregated(string $uid, ?int $exp_number = null, ?string $title = null, ?bool $status = null, ?string $source = null, ?string $date = null): array
     {
         $uid = $this->ObjectId($uid);
         if ($uid == false) {

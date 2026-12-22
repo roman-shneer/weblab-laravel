@@ -5,13 +5,7 @@ use Illuminate\Support\Facades\File;
 use App\Events\ImageChanged;
 use App\Domain\Image\Infrastructure\ImageRepository;
 final class ImageService
-{
-    /**
-     * Create a new class instance.
-     */
-    private $name = 'Images Service';
-
-
+{    
     public function __construct(
         protected ImageRepository $imageRepository
     ) {
@@ -111,7 +105,7 @@ final class ImageService
         return $user['quota'] > $size;
     }
 
-    public function getUserImages(string $userId, $shortFormat = false): array
+    public function getUserImages(string $userId, bool $shortFormat = false): array
     {
         
         $userPath = storage_path("app/public/images/{$userId}");

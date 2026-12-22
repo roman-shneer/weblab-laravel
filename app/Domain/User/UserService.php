@@ -10,8 +10,8 @@ use App\Domain\User\Infrastructure\UserRepository;
 #use MongoDB\BSON\ObjectId;
 final class UserService
 {
-    private $quotaKey = "user_quota";
-    private $defaultQuota = 10;
+    private string $quotaKey = "user_quota";
+    private int $defaultQuota = 10;
 
     private static $defaultRole = 'Default role';
     /**

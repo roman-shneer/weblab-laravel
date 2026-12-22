@@ -73,7 +73,7 @@ Route::middleware(['web'])->group(function () {
     Route::get('/password/reset/{token}', function (Request $request, $token) {
         return Inertia\Inertia::render('ResetPassword', [
             'token' => $token,
-            'email' => $request->email, // Laravel передает email в query string ссылки
+            'email' => $request->email,
         ]);
     })->name('password.reset');
     Route::post('/change-password-api', [AuthController::class, 'passwordUpdate'])->name('password.update');
@@ -81,8 +81,5 @@ Route::middleware(['web'])->group(function () {
         ->name('logout')
         ->middleware('auth');
 });
-
-//Auth::routes();
-
 
 require_once "api.php";

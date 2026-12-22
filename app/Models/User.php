@@ -55,18 +55,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-          
         ];
     }
-    /*
-        public function getIdAttribute($value = null)
-        {
-            // This overrides the default behavior to ensure the 
-            // query builder receives an ObjectId object instance, not a string.
-            return new ObjectId($value);
-        }
-    */
-   
 
     // Define the relationship with the Role model
     public function roles()

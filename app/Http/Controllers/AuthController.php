@@ -47,13 +47,13 @@ class AuthController extends Controller
     public function registerApi(Request $request)
     {
 
-        // 1. Валидация
+        // 1.validation
         $request->validate([
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        // 2. Создание пользователя
+        // 2. user creating
         $user = User::create([
             'email' => $request->email,
             'password' => Hash::make($request->password),
@@ -64,23 +64,13 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        // 2. Попытка аутентификации
-        // 'remember' берется из вашего v-model="form.remember" во Vue
-        if (Auth::attempt($credentials, false)) {
-            // Регенерация сессии для защиты от фиксации сессии
-            $request->session()->regenerate();
-            // Редирект на главную или туда, куда шел пользователь
+        // 2. try authenticate        
+        if (Auth::attempt($credentials, false)) {            
+            $request->session()->regenerate();            
             return redirect()->back()->with('result', true);
 
         }
 
-        // 3. Аутентификация
-        #Auth::login($user);
-
-        // 4. Регенерация сессии (как в логине)
-        #$request->session()->regenerate();
-
-        // 5. Возврат назад с флагом результата
         return redirect()->back()->with('result', true);
     }
 
@@ -88,29 +78,26 @@ class AuthController extends Controller
 
     public function resetApi(Request $request)
     {
-        // 1. Валидация email
+        // 1. email validation
         $request->validate([
             'email' => 'required|email|exists:users,email',
         ]);
 
-        // 2. Отправка ссылки через встроенный брокер Laravel
-        // Он сам создаст токен и отправит стандартное уведомление
+        //sending link
         $status = Password::sendResetLink(
             $request->only('email')
         );
 
-        // 3. Проверка результата
-        if ($status === Password::RESET_LINK_SENT) {
-            // Если всё ок, возвращаем назад с сообщением об успехе
-            //return back()->with('status', __($status));
+        // 3. check result
+        if ($status === Password::RESET_LINK_SENT) {            
             return response()->json([
                 'status' => true,
                 'message' => 'Email sent',
-                'redirect_url' => '/' // Можно передать для JS
+                'redirect_url' => '/' 
             ], 200);
         }
 
-        // Если что-то пошло не так (например, слишком частые запросы)
+       
         throw ValidationException::withMessages([
             'email' => [__($status)],
         ]);
@@ -119,14 +106,14 @@ class AuthController extends Controller
 
     public function passwordUpdate(Request $request)
     {
-        // 1. Валидация данных
+       
         $request->validate([
             'token' => 'required',
             'email' => 'required|email|exists:users,email',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        // 2. Сброс пароля через встроенный брокер Laravel
+        
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user, $password) {
@@ -139,17 +126,17 @@ class AuthController extends Controller
             }
         );
 
-        // 3. Проверка результата
+       
         if ($status === Password::PASSWORD_RESET) {
-            // Если всё ок, возвращаем успешный статус
+           
             return response()->json([
                 'status' => true,
                 'message' => 'Password changed successfully',
-                'redirect_url' => '/' // Можно передать для JS
+                'redirect_url' => '/'
             ], 200);
         }
 
-        // Если что-то пошло не так
+      
         throw ValidationException::withMessages([
             'email' => [__($status)],
         ]);
@@ -157,22 +144,16 @@ class AuthController extends Controller
 
 
     public function logout(Request $request)
-    {
-        // 1. Выход пользователя
-        Auth::logout();
-
-        // 2. Инвалидация сессии (делает текущий ID сессии недействительным)
-        $request->session()->invalidate();
-
-        // 3. Регенерация CSRF-токена (защита от повторного использования токена)
+    {      
+        Auth::logout();        
+        $request->session()->invalidate();     
         $request->session()->regenerateToken();
-
-        // 4. Ответ для Inertia или JSON
+     
         if ($request->wantsJson()) {
             return response()->json(['status' => true, 'message' => 'Logged out']);
         }
 
-        return redirect('/'); // Редирект на главную
+        return redirect('/');
     }
 }
 

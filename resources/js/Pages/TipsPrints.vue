@@ -104,8 +104,8 @@ body {
     display:none!important;
 }
 .tips .form-input, .tips .filter-form .btn{
-    pointer-events: none!important; /* Элемент "прозрачен" для кликов */
-    opacity: 0.5!important;         /* Визуальный эффект */
+    pointer-events: none!important;
+    opacity: 0.5!important;       
     cursor: not-allowed!important;
 }
 
