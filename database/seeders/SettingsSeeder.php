@@ -12,19 +12,6 @@ class SettingsSeeder extends Seeder
      */
     public function run(): void
     {
-        /*
-        $conn = new \mysqli('127.0.0.1', 'root', 'root', 'weblab');
-
-        $result = $conn->query("SELECT * FROM settings");
-        foreach ($result->fetch_all(MYSQLI_ASSOC) as $row) {
-            $user = EloquentUser::where('old_id', $row['user_id'])->first();
-            $setting = [
-                'setting_key' => $row['setting_key'],
-                'setting_value' => $row['setting_value'],
-                'user_id' => isset($user->id) ? $user->id : null,
-            ];
-            print_r($setting);
-            EloquentSetting::create($setting);
-        }*/
+        
     }
 }

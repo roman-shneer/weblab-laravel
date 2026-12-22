@@ -20,21 +20,6 @@ class RolesSeeder extends Seeder
             'name' => "admin",
             'guard_name' => "admin",
         ]);
-        /*
-        $conn = new \mysqli('127.0.0.1', 'root', 'root', 'weblab');
-
-        $result = $conn->query("SELECT * FROM roles");
-        foreach ($result->fetch_all(MYSQLI_ASSOC) as $row) {
-
-
-            EloquentRole::create([
-                'id'=>(int) $row['id'],
-                'name'=> $row['name'],
-                'guard_name'=> $row['guard_name'],
-                'created_at'=> $row['created_at'],
-                'updated_at' => $row['updated_at'],               
-            ]);
-
-        }*/
+       
     }
 }

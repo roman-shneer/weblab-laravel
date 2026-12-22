@@ -14,17 +14,6 @@ class RoleUserSeeder extends Seeder
      */
     public function run(): void
     {
-        /*
-         $conn = new \mysqli('127.0.0.1', 'root', 'root', 'weblab');
-
-        $result = $conn->query("SELECT * FROM role_user");
-        foreach ($result->fetch_all(MYSQLI_ASSOC) as $row) {
-            $user = EloquentUser::where('old_id', $row['user_id'])->first();
-            EloquentRoleUser::create([
-                'role_id' => (int)$row['role_id'],
-                'user_id' => isset($user->_id) ? $user->_id : null,
-            ]);
-
-        }*/
+       
     }
 }
