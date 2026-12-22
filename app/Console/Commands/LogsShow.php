@@ -11,8 +11,7 @@ class LogsShow extends Command
      *
      * @var string
      */
-    #protected $signature = 'app:logs-show';
-    #protected $signature = 'logs {number=10}';
+ 
     protected $signature = 'logs';
 
     /**

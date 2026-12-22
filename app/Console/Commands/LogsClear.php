@@ -11,7 +11,7 @@ class LogsClear extends Command
      *
      * @var string
      */
-    protected string $signature = 'logs:clear';
+    protected $signature = 'logs:clear';
 
     /**
      * The console command description.
