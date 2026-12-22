@@ -1,4 +1,5 @@
 <?php
+
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -13,8 +14,6 @@ class PrintsFactory extends Factory
      *
      * @return array<string, mixed>
      */
-  
-
     public function definition(): array
     {
         return [
@@ -28,5 +27,4 @@ class PrintsFactory extends Factory
             'task_id' => fake()->randomNumber(),
         ];
     }
-    
 }

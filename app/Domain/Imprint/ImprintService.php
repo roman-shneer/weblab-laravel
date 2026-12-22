@@ -1,10 +1,11 @@
 <?php
+
 namespace App\Domain\Imprint;
+
 use App\Domain\Imprint\Infrastructure\ImprintRepository;
-use App\Domain\Imprint\Imprint;
 
-
-class ImprintService{
+class ImprintService
+{
     private ImprintRepository $imprintRepository;
 
     public function __construct(ImprintRepository $imprintRepository)
@@ -19,15 +20,14 @@ class ImprintService{
         if ($maxId == null) {
             $maxId = 0;
         }
+
         return $maxId + 1;
     }
-
 
     public function getUserPrint(string $uid, string $id)
     {
         return $this->imprintRepository->getUserPrint($uid, $id);
     }
-
 
     public function save(string $uid, array $all)
     {
@@ -35,7 +35,7 @@ class ImprintService{
             $all['id'] = null;
         }
         $print = new Imprint(
-            $all['id'],            
+            $all['id'],
             $all['title'],
             $all['description'] ?? '',
             $all['photo'],
@@ -45,8 +45,9 @@ class ImprintService{
             $all['task_id'],
             $all['exp_number']
         );
-       
+
         $savedPrint = $this->imprintRepository->save($print);
+
         return new Imprint(
             $savedPrint['id'],
             $savedPrint['title'],
@@ -60,7 +61,8 @@ class ImprintService{
         );
     }
 
-    public function getUserPrints(string $uid){
+    public function getUserPrints(string $uid)
+    {
         return $this->imprintRepository->getUserPrints($uid);
     }
 
@@ -69,7 +71,8 @@ class ImprintService{
         return $this->imprintRepository->getUserPrintsWithTasks($uid);
     }
 
-    public function delete(Imprint $imprint){
+    public function delete(Imprint $imprint)
+    {
         return $this->imprintRepository->delete(uid: $imprint->getUserId(), id: $imprint->getId());
     }
 

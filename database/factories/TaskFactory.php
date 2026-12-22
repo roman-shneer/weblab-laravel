@@ -1,4 +1,5 @@
 <?php
+
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -18,15 +19,15 @@ class TaskFactory extends Factory
     {
 
         return [
-            'id'=>fake()->uuid,
+            'id' => fake()->uuid,
             'exp_number' => Str::random(10),
-            'title'=> Str::random(10),
-            'description'=> Str::random(100),
+            'title' => Str::random(10),
+            'description' => Str::random(100),
             'status' => 1,
             'source' => Str::random(10),
-            'user_id'=> fake()->uuid,
-            'updated_at'=>now(),
-            'created_at' => now()
+            'user_id' => fake()->uuid,
+            'updated_at' => now(),
+            'created_at' => now(),
         ];
-    }    
+    }
 }

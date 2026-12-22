@@ -2,19 +2,19 @@
 
 namespace App\Models;
 
-#use Illuminate\Database\Eloquent\Model;
-use MongoDB\Laravel\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
-use App\Models\Prints;
+use MongoDB\Laravel\Eloquent\Model;
 
 class Task extends Model
 {
     use HasFactory, Notifiable;
-    protected $primaryKey = "_id";
+
+    protected $primaryKey = '_id';
+
     protected $table = 'tasks';
+
     public $incrementing = true;
-    #protected $connection = 'mongodb';
 
     /**
      * The attributes that are mass assignable.
@@ -38,7 +38,4 @@ class Task extends Model
     {
         return $this->hasMany(Prints::class);
     }
-
-    
-   
 }

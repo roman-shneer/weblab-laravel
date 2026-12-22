@@ -196,7 +196,6 @@ h1{
 }
 .edit-btn {
     background: #4CAF50;
-    /* Green */
     border: none;
     color: white;
     padding: 5px 20px;

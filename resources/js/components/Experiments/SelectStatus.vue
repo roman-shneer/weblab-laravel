@@ -10,19 +10,19 @@ export default {
     data() {
         console.log(this.statuses);
         return {
-            selectedIndex: 0, // Default to the first index
+            selectedIndex: 0,
             cssClassToRender:this.cssClass
         };
     },
     methods: {
         change_value(event) {
-            this.selectedIndex = event.target.value; // Update the selected index based on the user's selection
+            this.selectedIndex = event.target.value;
             if (this.selectedIndex > 0) {
                 this.cssClassToRender = this.cssClass + ' blue-select';
             } else { 
                 this.cssClassToRender = this.cssClass
             }
-            this.$emit('update:selectedStatus', this.selectedIndex); // Emit the selected status to the parent component
+            this.$emit('update:selectedStatus', this.selectedIndex);
         }
     },
  

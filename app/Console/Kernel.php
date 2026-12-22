@@ -7,17 +7,11 @@ use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 class Kernel extends ConsoleKernel
 {
-   
-
-    protected function schedule(Schedule $schedule)
-    {
-        // Define scheduled commands here
-    }
+    protected function schedule(Schedule $schedule) {}
 
     protected function commands()
     {
         $this->load(__DIR__.'/Commands');
 
-        // Other command loading logic can go here
     }
 }

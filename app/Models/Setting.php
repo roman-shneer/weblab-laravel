@@ -2,22 +2,22 @@
 
 namespace App\Models;
 
-#use Illuminate\Database\Eloquent\Model;
-use MongoDB\Laravel\Eloquent\Model;
-use MongoDB\Laravel\Relations\BelongsTo; // Import BelongsTo class
-
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
-use MongoDB\BSON\ObjectId;
+use MongoDB\Laravel\Eloquent\Model;
+
 class Setting extends Model
 {
     use HasFactory, Notifiable;
+
     protected $table = 'settings';
-    #protected $connection = 'mongodb';
-    protected $keyType = 'string'; // 
+
+    protected $keyType = 'string';
+
     public $incrementing = false;
-    #protected $primaryKey = 'id';
+
     public $timestamps = false;
+
     /**
      * The attributes that are mass assignable.
      *
@@ -26,10 +26,8 @@ class Setting extends Model
     protected $fillable = [
         'user_id',
         'setting_key',
-        'setting_value',        
+        'setting_value',
     ];
-    
-  
 
     public function user()
     {

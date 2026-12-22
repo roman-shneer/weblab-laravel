@@ -4,26 +4,19 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
-use Spatie\Permission\Traits\HasRoles;
 use MongoDB\Laravel\Auth\User as Authenticatable;
-use MongoDB\Laravel\Eloquent\Model;
-use MongoDB\Laravel\Relations\HasMany;
+use Spatie\Permission\Traits\HasRoles;
 
-use App\Models\RoleUser;
-use App\Models\Setting;
-use MongoDB\BSON\ObjectId;
 class User extends Authenticatable
 {
+    use HasFactory, HasRoles, Notifiable;
 
-    use HasFactory, Notifiable, HasRoles;
-    #protected $connection = 'mongodb';
     protected $table = 'users';
-    #protected $primaryKey = 'id';
-    protected $keyType = 'string'; // 
+
+    protected $keyType = 'string';
+
     public $incrementing = false;
 
-    //protected $connection = 'mongodb';
-    //protected $table = 'users';
     /**
      * The attributes that are mass assignable.
      *
@@ -58,22 +51,21 @@ class User extends Authenticatable
         ];
     }
 
-    // Define the relationship with the Role model
     public function roles()
     {
         return $this->belongsToMany(Role::class);
     }
-    
 
     public function role_user()
     {
-        return $this->hasMany(RoleUser::class); // Assuming hasMany or belongsToMany
+        return $this->hasMany(RoleUser::class);
     }
 
     /**
      * @return \Illuminate\Database\Eloquent\Relations\HasMany|\MongoDB\Laravel\Relations\HasMany
      */
-    public function settings(){
+    public function settings()
+    {
         return $this->hasMany(Setting::class, 'user_id', '_id');
     }
 }

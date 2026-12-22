@@ -4,7 +4,6 @@ import axiosPro from '../libraries/axiosPro';
 <template>
     <br/><br/><br/>
     <ul class="navbar-nav ms-auto">
-        <!-- Authentication Links -->              
         <li class="nav-item">
             <a class="dropdown-item" @click="axiosPro.logout">Logout</a>            
         </li>                   

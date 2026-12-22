@@ -5,17 +5,22 @@ namespace App\Domain\Imprint;
 class Imprint
 {
     private string $id;
+
     private string $title;
+
     private string $description;
+
     private string $photo;
 
     private string $date;
+
     private array $parents;
+
     private string $user_id;
+
     private string $task_id;
 
     private int $exp_number;
-
 
     public function __construct(string $id, string $title, string $description, string $photo, string $date, array $parents, string $user_id, ?string $task_id, int $exp_number)
     {
@@ -75,7 +80,6 @@ class Imprint
         return $this->user_id;
     }
 
-
     public function toArray()
     {
 
@@ -88,7 +92,7 @@ class Imprint
             'parents' => (string) $this->parents,
             'task_id' => $this->task_id,
             'user_id' => $this->user_id,
-            'exp_number' => $this->exp_number
+            'exp_number' => $this->exp_number,
         ];
     }
 }

@@ -17,11 +17,6 @@
                 <input type="date" placeholder="Date" v-model="date"/>
                 <span class="clr" @click="date=''">+</span>
             </div>
-            <!--div>
-                <label>Task Id</label>
-                <input type="text" placeholder="Task Id" v-model="task_id"/>
-                <span class="clr" @click="task_id=''">+</span>
-            </div-->
             
             <div class="filter-btn-box">
                 <button @click="search" class="btn">Filter</button>

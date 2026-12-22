@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+
 class LogsShow extends Command
 {
     /**
@@ -11,7 +12,6 @@ class LogsShow extends Command
      *
      * @var string
      */
- 
     protected $signature = 'logs';
 
     /**
@@ -26,17 +26,18 @@ class LogsShow extends Command
      */
     public function handle()
     {
-      
+
         $number = 20;
-        
-        echo "### Logs printing ### ".$number;
+
+        echo '### Logs printing ### '.$number;
         $logPath = storage_path('logs/laravel.log');
 
-        if (!File::exists($logPath)) {
+        if (! File::exists($logPath)) {
             $this->error('Log file does not exist!');
+
             return;
         }
-        
+
         $logs = array_slice(File::lines($logPath)->toArray(), -$number);
 
         foreach ($logs as $log) {
@@ -45,10 +46,8 @@ class LogsShow extends Command
         echo "### End logs ###\n";
     }
 
-
     public function show()
     {
-        //
-        echo " Show ";
+        echo ' Show ';
     }
 }

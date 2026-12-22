@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+
 class LogsClear extends Command
 {
     /**
@@ -25,8 +26,7 @@ class LogsClear extends Command
      */
     public function handle()
     {
-        //
-        print "### Clearing logs ###\n";
+        echo "### Clearing logs ###\n";
         $logPath = storage_path('logs/laravel.log');
         File::put($logPath, '');
     }

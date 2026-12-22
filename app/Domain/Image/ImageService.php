@@ -1,17 +1,16 @@
 <?php
+
 namespace App\Domain\Image;
-#use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\File;
-use App\Events\ImageChanged;
+
 use App\Domain\Image\Infrastructure\ImageRepository;
+use App\Events\ImageChanged;
+use Illuminate\Support\Facades\File;
+
 final class ImageService
-{    
+{
     public function __construct(
         protected ImageRepository $imageRepository
-    ) {
-
-    }
-
+    ) {}
 
     public function delete(string $imagePath)
     {
@@ -19,7 +18,6 @@ final class ImageService
 
     }
 
-    /* save image data to image path */
     public function saveData(string $imagePath, string $imageData)
     {
         $this->imageRepository->save($imagePath, $this->prepareImageData($imageData));
@@ -28,8 +26,9 @@ final class ImageService
     private function prepareImageData(string $imageData): string
     {
         $ext = explode(';', $imageData)[0];
-        $imageData = str_replace($ext . ';base64,', '', $imageData); // adjust if other formats are used
+        $imageData = str_replace($ext.';base64,', '', $imageData);
         $imageData = str_replace(' ', '+', $imageData);
+
         return base64_decode($imageData);
     }
 
@@ -37,14 +36,14 @@ final class ImageService
     {
         $approved = ['data:image/jpeg;base64', 'data:image/jpg;base64', 'data:image/png;base64'];
         $firstPart = explode(',', $imageData)[0];
+
         return in_array($firstPart, $approved);
     }
 
-    public function deployRemoveImage(string|null $uid, string|null $imageData, string|null $imageToDelete)
+    public function deployRemoveImage(?string $uid, ?string $imageData, ?string $imageToDelete)
     {
-        if (!$this->isBase64Data($imageData)) {
-            //its filename
-            $imageURLStarts = env('APP_URL') . "storage/images/" . $uid . "/";
+        if (! $this->isBase64Data($imageData)) {
+            $imageURLStarts = env('APP_URL').'storage/images/'.$uid.'/';
             if (substr($imageData, 0, strlen($imageURLStarts)) == $imageURLStarts) {
                 return $this->imageUrlToName($imageData);
             } else {
@@ -55,6 +54,7 @@ final class ImageService
         $fileName = "images/{$this->generateImageName($uid, $imageData)}";
         $this->imageRepository->makeUserDir($uid);
         event(new ImageChanged($fileName, $imageData, $imageToDelete));
+
         return $fileName;
 
     }
@@ -65,21 +65,23 @@ final class ImageService
         $this->imageRepository->makeUserDir($uid);
         $this->imageRepository->save($fileName, $this->prepareImageData($imageData));
     }
+
     private function generateImageName(string $uid, string $imageData)
     {
         $ext = explode(';', $imageData)[0];
         $ext = explode(':', $ext)[1];
         $ext = explode('/', $ext)[1];
-        return $uid . "/" . uniqid() . '.' . $ext;
+
+        return $uid.'/'.uniqid().'.'.$ext;
     }
 
     public function imageUrlToName(string $image)
     {
-        // Parse the URL to get the path
         $url = $image;
         $parsedUrl = parse_url($url);
         $path = str_replace('/storage/images/', '', $parsedUrl['path']);
-        return ltrim($path, '/'); // Remove leading slash, if any       
+
+        return ltrim($path, '/');
     }
 
     public function assignDiscUsage(string $userId)
@@ -89,12 +91,14 @@ final class ImageService
         foreach ($userFiles as $file) {
             $size += filesize($file);
         }
+
         return ['size' => $size, 'count' => count($userFiles)];
     }
 
     public function getFileSize(string $fileName): int
     {
         $path = storage_path("app/public/images/{$fileName}");
+
         return filesize($path);
     }
 
@@ -102,36 +106,39 @@ final class ImageService
     {
         $discUsage = $this->assignDiscUsage($user['id']);
         $size = $discUsage['size'] / (1024 * 1024);
+
         return $user['quota'] > $size;
     }
 
     public function getUserImages(string $userId, bool $shortFormat = false): array
     {
-        
+
         $userPath = storage_path("app/public/images/{$userId}");
         $images = [];
         if (File::exists($userPath)) {
-            $userFiles = glob($userPath . "/*");
+            $userFiles = glob($userPath.'/*');
             if ($shortFormat == false) {
                 return $userFiles;
             }
 
             foreach ($userFiles as $file) {
 
-                $fileName = explode("/", $file);
+                $fileName = explode('/', $file);
                 $fileName = $fileName[count($fileName) - 1];
-                $images[] = $userId . "/" . $fileName;
+                $images[] = $userId.'/'.$fileName;
 
             }
+
             return $images;
         }
+
         return [];
     }
 
     public function validateQuotaAction(int $positiveSize, int $negativeSize, int $usage, int $quota): bool
     {
         $futureSize = $usage + $positiveSize - $negativeSize;
+
         return $futureSize < $quota;
     }
-
 }

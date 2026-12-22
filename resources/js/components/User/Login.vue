@@ -54,9 +54,6 @@ const resetPassword = async () => {
   }
 };
 
-// Initialize the Inertia form helper
-
-// Submit handler
 </script>
 <script lang="ts">
 export default {
@@ -81,7 +78,6 @@ export default {
       {{ resetStatus }}
     </div>
     <form @submit.prevent="resetPassword" v-if="!resetStatus">
-      <!-- Email Field -->
       <div class="form-group">
         <label for="email">Email Address</label>
         <input
@@ -109,7 +105,6 @@ export default {
     </div>
 
     <form @submit.prevent="submit">
-      <!-- Email Field -->
       <div class="form-group">
         <label for="email">Email Address</label>
         <input
@@ -125,7 +120,6 @@ export default {
         </span>
       </div>
 
-      <!-- Password Field -->
       <div class="form-group">
         <label for="password">Password</label>
         <input
@@ -141,7 +135,6 @@ export default {
         </span>
       </div>
 
-      <!-- Remember Me -->
       <div class="form-options">
         <label class="checkbox-label">
           <input type="checkbox" v-model="loginForm.remember" />
@@ -149,7 +142,6 @@ export default {
         </label>
       </div>
 
-      <!-- Form Actions -->
       <div class="form-actions">
         <button type="submit" :disabled="loginForm.processing" class="btn-primary">
           {{ loginForm.processing ? "Signing in..." : "Sign In" }}

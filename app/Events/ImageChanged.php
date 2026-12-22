@@ -4,9 +4,7 @@ namespace App\Events;
 
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
@@ -15,17 +13,15 @@ class ImageChanged
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public ?string $imageContent;
+
     public ?string $imageToDelete;
 
     public ?string $fileName;
 
-    /**
-     * Create a new event instance.
-     */
-    public function __construct(string|null $fileName, string|null $imageContent, string|null $imageToDelete)
-    {      
+    public function __construct(?string $fileName, ?string $imageContent, ?string $imageToDelete)
+    {
         $this->imageContent = $imageContent;
-        $this->fileName =   $fileName;
+        $this->fileName = $fileName;
         $this->imageToDelete = $imageToDelete;
     }
 

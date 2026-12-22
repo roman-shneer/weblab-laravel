@@ -127,7 +127,6 @@ export default {
             mousePositions.y > rect2.top &&
             mousePositions.y < rect2.bottom)
         ) {
-          //inside
           return;
         } else {
           closeMenu();
@@ -141,7 +140,6 @@ export default {
 
 
     async addLines() {
-      //this.removeLines();
       const box = gettreeBox();
       await this.$nextTick();
       

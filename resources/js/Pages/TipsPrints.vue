@@ -52,7 +52,6 @@ export default {
     },
 
     mounted() {
-      // this.startTour();
       document.querySelector('.filter-header .link').click();
     }
 }

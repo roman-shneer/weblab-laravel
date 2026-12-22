@@ -1,26 +1,25 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Domain\Task\TaskService;
-use Illuminate\Http\Request;
 use App\Domain\User\UserService;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+
 class ExperimentsController extends Controller
-{    
+{
     public function __construct(
         protected TaskService $TaskService,
         protected UserService $userService
-    ) {
-
-
-    }
+    ) {}
 
     public function getAll(Request $request)
     {
         $uid = $this->uid();
+
         return json_encode([
             'items' => $this->TaskService->aggregatedByExpNumber($uid, $request->all()),
-            "max_id" => $this->TaskService->nextExpNumber($uid)
+            'max_id' => $this->TaskService->nextExpNumber($uid),
         ]);
     }
 
@@ -28,8 +27,9 @@ class ExperimentsController extends Controller
     {
         $uid = $this->uid();
         $taskModel = $this->TaskService->find($uid, $id);
+
         return json_encode([
-            'task' => $taskModel->toArray()
+            'task' => $taskModel->toArray(),
         ]);
     }
 
@@ -37,8 +37,9 @@ class ExperimentsController extends Controller
     {
         $uid = $this->uid();
         $tasks = $this->TaskService->findByExpNumber($uid, $request->input('exp_number'));
+
         return response()->json([
-            'items' => $tasks
+            'items' => $tasks,
         ]);
     }
 
@@ -47,6 +48,7 @@ class ExperimentsController extends Controller
 
         $uid = $this->uid();
         $this->TaskService->save($uid, $request->all());
+
         return json_encode([
             'result' => 'ok',
         ]);
@@ -56,6 +58,7 @@ class ExperimentsController extends Controller
     {
         $uid = $this->uid();
         $this->TaskService->deleteOne($uid, $request->input('id'));
+
         return json_encode(['result' => 'ok']);
     }
 
@@ -63,6 +66,7 @@ class ExperimentsController extends Controller
     {
         $uid = $this->uid();
         $this->TaskService->deleteAll($uid);
+
         return json_encode(['result' => 'ok']);
     }
 
@@ -74,17 +78,20 @@ class ExperimentsController extends Controller
             $task = $task->toArray();
             $task['created_at'] = $task['created_at']->toDateTime()->format('Y-m-d H:i:s');
             $task['updated_at'] = $task['updated_at']->toDateTime()->format('Y-m-d H:i:s');
+
             return $task;
         }, $taskModels);
+
         return json_encode($tasks);
     }
 
-    public function import(Request $request){
+    public function import(Request $request)
+    {
         $uid = $this->uid();
         $all = $request->all();
         $this->TaskService->import($uid, $all['items']);
-        return json_encode(['result' => 'ok']);
-      
-    }
 
+        return json_encode(['result' => 'ok']);
+
+    }
 }

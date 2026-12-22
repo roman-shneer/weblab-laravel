@@ -1,2 +1,3 @@
 <?php
-die("No access");
+
+exit('No access');

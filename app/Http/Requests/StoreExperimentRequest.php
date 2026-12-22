@@ -23,11 +23,11 @@ class StoreExperimentRequest extends FormRequest
     {
         return [
             'id' => 'required',
-            'title' => 'required|min:1|max:15',          
+            'title' => 'required|min:1|max:15',
             'date' => 'required|min:10|max:10',
             'status' => 'required|numeric|min:1',
             'source' => 'required',
-            'exp_number' => 'required|numeric'
+            'exp_number' => 'required|numeric',
         ];
     }
 }
