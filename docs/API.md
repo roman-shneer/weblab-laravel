@@ -2,9 +2,7 @@
 
 ## Routing and request context
 
-`routes/web.php` includes `routes/api.php` with `require_once`; `bootstrap/app.php` registers only the web route file. Consequently, the data endpoints below use the literal paths shown here (most do not have an `/api` prefix) and run in Laravel's web/session context. They use session authentication, not bearer-token authentication. POST requests need the applicable web CSRF token.
-
-The route table includes page routes and the health endpoint as well as data endpoints. The health endpoint `/up` is registered in `bootstrap/app.php`, not in either route file.
+The endpoints run in Laravel's web/session context and use session-based authentication. POST requests require a valid CSRF token. The table lists page, data, administrator, and health routes.
 
 Access labels:
 
@@ -107,8 +105,6 @@ Success body:
 {"result":"ok"}
 ```
 
-The controller does not attach a `FormRequest` to this route; do not infer validation rules from the unused `StoreExperimentRequest`.
-
 ### Save a print
 
 `POST /print_save` uses `StorePrintRequest`. Required fields and rules are:
@@ -144,7 +140,7 @@ Success body:
 {"result":"ok"}
 ```
 
-If the quota check fails, the controller returns a body containing `{"error":"Disc quota reached"}`. This response is not normalized through a shared JSON error handler.
+If the quota check fails, the response body contains `{"error":"Disc quota reached"}`.
 
 ### Prints, quota, and imports
 
@@ -175,12 +171,10 @@ If the quota check fails, the controller returns a body containing `{"error":"Di
 }
 ```
 
-`POST /register-api` requires `name`, `email`, `password`, and `password_confirmation` at the Vue form, but the controller validates and persists only `email` and `password`; on success it redirects back with a flashed `result` value rather than returning a JSON success body.
+`POST /register-api` is submitted with `name`, `email`, `password`, and `password_confirmation` by the Vue form. On success, it redirects back with a flashed `result` value rather than returning a JSON success body.
 
 `POST /reset-password-api` expects `email`. On success it returns `status`, `message`, and `redirect_url`. `POST /change-password-api` expects `token`, `email`, `password`, and `password_confirmation`; on success it returns a status/message/redirect object. Both use Laravel's password broker.
 
 ## Errors and status codes
 
-There is no application-wide API error envelope in `bootstrap/app.php`. Laravel validation exceptions are used by auth handlers and `StorePrintRequest`; for JSON requests they follow Laravel's validation response format (HTTP 422 with `message` and `errors`). Browser/Inertia form submissions can receive validation errors through the session/redirect flow.
-
-Other controller responses are inconsistent: several return `json_encode(...)`, `register-api` redirects on success, `print_delete` does not explicitly return a response body, and the print quota failure is a body with an `error` property. The admin middleware redirects unauthorized users to `/` with a flash message rather than returning a custom JSON 403 response.
+For JSON requests, validation errors return HTTP 422 in Laravel's standard format with `message` and `errors`. Business-rule errors, such as a print rejected by the quota check, are returned in the `error` field. Requests to administrator routes without the admin role redirect to `/`.

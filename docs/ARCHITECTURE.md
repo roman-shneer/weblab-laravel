@@ -2,7 +2,7 @@
 
 ## System overview
 
-The application is a Laravel web application with a Vue/Inertia browser client. `routes/web.php` serves Inertia pages and includes `routes/api.php`; the latter's endpoints therefore run in the web/session context rather than as an independently registered stateless API.
+Laravel + Vue/Inertia application backed by MongoDB. Laravel serves Inertia pages and handles the application's session-based web requests.
 
 ```mermaid
 flowchart LR
@@ -23,12 +23,9 @@ flowchart LR
     Web --> Queue["Laravel queue configuration"]
     Queue --> Mongo
     Web --> Mail["Laravel mailer"]
-    Mail -. "sample environment: log transport" .-> Logs["Application logs"]
 ```
 
-The example environment selects MongoDB, database-backed sessions, database-backed cache, database-backed queues, and the log mailer. The session provider replaces Laravel's `database` session driver with `MongoSessionHandler`, which reads session payloads from the configured database connection and decodes the stored payload.
-
-`compose.yaml` defines only a MongoDB container and maps port `27017`. It does not define the Laravel app, a Redis service, or a mail service. Redis appears in Laravel's configuration but is not selected by the example environment and is not provisioned by Compose. MySQL/MariaDB connections exist in `config/database.php`, and the separate PHP Dockerfile installs `pdo_mysql`; the corresponding MariaDB Compose service is commented out.
+MongoDB stores application data, sessions, cache entries, and queued jobs. `SessionServiceProvider` registers `MongoSessionHandler` for Laravel's `database` session driver.
 
 ## Application layers
 
@@ -41,7 +38,7 @@ The example environment selects MongoDB, database-backed sessions, database-back
 - `AdminController` uses user, image, and print services for administrator operations.
 - `AuthController` uses Laravel's session authentication, validation, hashing, and password broker.
 
-Most data controllers derive the user scope from the authenticated session through `Controller::uid()`. An administrator may supply `test_user_session` to act against another user's data; this is also used by the administrator UI's test-session controls.
+Most data controllers derive the user scope from the authenticated session through `Controller::uid()`.
 
 ### Domain services and repositories
 
@@ -51,7 +48,6 @@ Domain code is under `app/Domain`, not `app/Services`.
 - `ImprintService` creates print domain objects and delegates MongoDB persistence to `ImprintRepository`.
 - `UserService` resolves the current role and quota, and coordinates `UserRepository` and `ImageService`.
 - `ImageService` validates base64 image data, calculates disk usage and quota, and delegates filesystem operations to `ImageRepository`.
-- Repository interfaces are present, but the services construct/inject concrete repository classes. `AppServiceProvider` does not register interface bindings.
 
 ### Providers and events
 
@@ -61,7 +57,7 @@ Domain code is under `app/Domain`, not `app/Services`.
 
 ## Data model
 
-The application models use the MongoDB Laravel Eloquent driver. Collections and their links below describe application-level relations; they should not be read as proof of relational foreign-key enforcement.
+The application models use the MongoDB Laravel Eloquent driver. The diagram shows the relationships used by the application.
 
 ```mermaid
 erDiagram
@@ -84,17 +80,12 @@ erDiagram
 | `permissions`, `model_has_permissions`, `model_has_roles`, `role_has_permissions` | Tables/collections declared by the Spatie permission migration. |
 | `password_reset_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs` | Laravel framework persistence declared by the standard migrations. |
 
-### Migration caveat
-
-There are repeated schema declarations for `roles`, `sessions`, and `cache`: the standard or Spatie migrations create these names, and project-specific migrations create them again. Reconcile these definitions before relying on a fresh `php artisan migrate`. The repository also contains SQL-oriented migration definitions alongside MongoDB-specific schema builders; the MongoDB driver is the configured primary connection.
-
 ## Authentication and authorization
 
 - The default guard is Laravel's `web` session guard and its user provider is `App\Models\User`.
-- `AuthController` validates credentials, calls `Auth::attempt`, regenerates the session after login, and invalidates it on logout. Password reset uses Laravel's password broker. The sample mail transport is `log`, so it does not configure a real mail delivery provider.
-- Authenticated routes use the `auth` middleware. POST requests are handled in the web middleware context and are subject to Laravel's CSRF protection except for the configured `stripe/*`, `login`, and `register` patterns.
+- `AuthController` validates credentials, calls `Auth::attempt`, regenerates the session after login, and invalidates it on logout. Password reset uses Laravel's password broker.
+- Authenticated routes use the `auth` middleware.
 - `AdminRequests` checks that `UserService::getRole()` returns `admin`; otherwise it redirects to `/` with a flash message.
-- `RolesSeeder` creates a role named `admin`. `RoleUserSeeder` is empty in the current tree, so the seeder set does not assign that role to any user. `UserSeeder` creates two demonstration users but does not set their passwords.
 - The `User` model also uses Spatie's `HasRoles` trait, and Spatie middleware aliases and schema are configured. The current administrator route gate is the project's `admin.requests` middleware and its `role_user` lookup.
 
 ## Technical choices visible in the code
@@ -105,7 +96,3 @@ There are repeated schema declarations for `roles`, `sessions`, and `cache`: the
 - The application uses Laravel's Inertia integration to pass page props and Vue components to the browser. The frontend bundles through Vite.
 - JSON import/export is implemented in the task and print screens and their corresponding controllers.
 - The `SessionServiceProvider` extends Laravel's `database` session driver so the configured session collection can be used with MongoDB.
-
-## Container and clean-install status
-
-The current Compose file builds MongoDB using `Dockerfile.mongo`. That Dockerfile copies `prints.json`, `role_user.json`, `sessions.json`, `settings.json`, `tasks.json`, and `users.json`, but those files are absent from the repository; only `mongo/data/roles.json` exists. The import script also references all of the missing files. The separate PHP Dockerfile references an absent `docker-files/xdebug.ini`. A clean container build is therefore not documented as successful.
