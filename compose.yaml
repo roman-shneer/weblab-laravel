@@ -1,82 +1,42 @@
-# Comments are provided throughout this file to help you get started.
-# If you need more help, visit the Docker Compose reference guide at
-# https://docs.docker.com/go/compose-spec-reference/
-
-# Here the instructions define your application as a service called "server".
-# This service is built from the Dockerfile in the current directory.
-# You can add other services your application may depend on here, such as a
-# database or a cache. For examples, see the Awesome Compose repository:
-# https://github.com/docker/awesome-compose
-
-
 services:
-  #server:
-  #  container_name: webdata
-  #  build:
-  #    context: .
-  #  volumes:
-  #    - .:/var/www/html  
-  #  environment:
-  #    XDEBUG_MODE: debug
-  #    XDEBUG_CONFIG: "client_host=host.docker.internal client_port=9003 start_with_request=yes"
-  #  extra_hosts:
-  #    - "host.docker.internal:host-gateway"
-  #  ports:
-  #   - "80:80"   
-  #  develop:
-  #    watch:
-  #      - action: sync
-  #        path: .
-  #        target: /var/www/html
-  #        ignore:
-  #          - node_modules/
-  #      - action: rebuild
-  #        path: package.json
-  #  depends_on:
-  #    - mysql 
-    
-    
+  server:
+    container_name: webdata
+    build:
+      context: .
+    volumes:
+      - .:/var/www/html
+    environment:
+      DB_HOST: mongodb
+      DB_PORT: 27017
+      XDEBUG_MODE: debug
+      XDEBUG_CONFIG: "client_host=host.docker.internal client_port=9003 start_with_request=yes"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "80:80"
+    depends_on:
+      mongodb:
+        condition: service_healthy
 
-  #mysql:
-  #      image: mariadb:10.4
-  #      restart: always
-  #      container_name: weblab-node-mysql
-  #      environment:      
-  #        MYSQL_ROOT_PASSWORD: root
-  #        MYSQL_DATABASE: weblab
-  #        MYSQL_USER: testuser
-  #        MYSQL_PASSWORD: testpass    
-  #        MYSQL_DATABASE_TEST: weblab_test
-  #      ports:
-  #        - "3306:3306"      
-  #      volumes:             
-  #        - db_data:/var/lib/mysql
-  #        - ./docker-files:/docker-entrypoint-y.d
-  #      attach: false
   mongodb:
-        build:
-            context: .
-            dockerfile: Dockerfile.mongo
-        #develop:
-        #  watch:
-        #    - action: rebuild
-        #      path: load-data.sh
-        #image: mongo:latest
-        container_name: weblab-node-mongodb
-        ports:
-          - "27017:27017"
-        environment:
-          MONGO_INITDB_ROOT_USERNAME: root
-          MONGO_INITDB_ROOT_PASSWORD: root
-          MONGO_INITDB_DATABASE: weblab
-        restart: always
-        volumes:
-          - mongo_data:/data/db
-          
-volumes:
-  #db_data:
-  #  driver: local
-  mongo_data:
+    build:
+      context: .
+      dockerfile: Dockerfile.mongo
+    container_name: weblab-node-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-root}
+      MONGO_INITDB_DATABASE: weblab
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
-  
-      
+volumes:
+  mongo_data:

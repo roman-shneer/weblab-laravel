@@ -14,12 +14,5 @@ db.createUser({
 EOF
 URI="mongodb://$DB_USER:$DB_PASSWORD@localhost:27017/$DB_NAME?authSource=$DB_NAME"
 
-mongoimport --uri "$URI" --collection prints --file /import_data/prints.json
-mongoimport --uri "$URI" --collection role_user --file /import_data/role_user.json
 mongoimport --uri "$URI" --collection roles --file /import_data/roles.json
-mongoimport --uri "$URI" --collection sessions --file /import_data/sessions.json
-mongoimport --uri "$URI" --collection settings --file /import_data/settings.json
-mongoimport --uri "$URI" --collection tasks --file /import_data/tasks.json
-mongoimport --uri "$URI" --collection users --file /import_data/users.json
-
 
