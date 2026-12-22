@@ -4,20 +4,20 @@ namespace App\Domain\Imprint;
 
 class Imprint
 {
-    private $id;
-    private $title;
-    private $description;
-    private $photo;
+    private string $id;
+    private string $title;
+    private string $description;
+    private string $photo;
 
-    private $date;
-    private $parents;
-    private $user_id;
-    private $task_id;
+    private string $date;
+    private array $parents;
+    private string $user_id;
+    private string $task_id;
 
-    private $exp_number;
+    private int $exp_number;
 
 
-    public function __construct($id, $title, $description, $photo, $date, $parents, $user_id, $task_id = null, $exp_number)
+    public function __construct(string $id, string $title, string $description, string $photo, string $date, array $parents, string $user_id, ?string $task_id, int $exp_number)
     {
         $this->id = $id;
         $this->title = $title;
@@ -50,7 +50,7 @@ class Imprint
         return $this->photo;
     }
 
-    public function setPhoto($photo)
+    public function setPhoto(string $photo)
     {
         $this->photo = $photo;
     }

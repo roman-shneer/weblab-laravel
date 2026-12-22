@@ -18,13 +18,6 @@ final class ImageService
 
     }
 
-    /*
-
-    public function getImageData(string $imagePath): string
-    {
-        return Storage::disk('public')->get("images/" . $imagePath);
-    }*/
-
 
     public function delete(string $imagePath)
     {
@@ -38,7 +31,7 @@ final class ImageService
         $this->imageRepository->save($imagePath, $this->prepareImageData($imageData));
     }
 
-    private function prepareImageData($imageData): string
+    private function prepareImageData(string $imageData): string
     {
         $ext = explode(';', $imageData)[0];
         $imageData = str_replace($ext . ';base64,', '', $imageData); // adjust if other formats are used
@@ -46,7 +39,7 @@ final class ImageService
         return base64_decode($imageData);
     }
 
-    public function isBase64Data($imageData)
+    public function isBase64Data(string $imageData)
     {
         $approved = ['data:image/jpeg;base64', 'data:image/jpg;base64', 'data:image/png;base64'];
         $firstPart = explode(',', $imageData)[0];
@@ -65,20 +58,18 @@ final class ImageService
             }
         }
 
-        $fileName = `images/` . $this->generateImageName($uid, $imageData);
+        $fileName = "images/{$this->generateImageName($uid, $imageData)}";
         $this->imageRepository->makeUserDir($uid);
         event(new ImageChanged($fileName, $imageData, $imageToDelete));
         return $fileName;
 
     }
 
-    public function saveImage($uid, $fileName, $imageData)
+    public function saveImage(string $uid, string $fileName, string $imageData)
     {
-        $fileName = `images/` . $fileName;
+        $fileName = "images/{$fileName}";
         $this->imageRepository->makeUserDir($uid);
         $this->imageRepository->save($fileName, $this->prepareImageData($imageData));
-        //Storage::disk(name: 'public')->put("images/" . $fileName, $imageData);
-
     }
     private function generateImageName(string $uid, string $imageData)
     {
@@ -88,7 +79,7 @@ final class ImageService
         return $uid . "/" . uniqid() . '.' . $ext;
     }
 
-    public function imageUrlToName($image)
+    public function imageUrlToName(string $image)
     {
         // Parse the URL to get the path
         $url = $image;
@@ -107,9 +98,9 @@ final class ImageService
         return ['size' => $size, 'count' => count($userFiles)];
     }
 
-    public function getFileSize($fileName): int
+    public function getFileSize(string $fileName): int
     {
-        $path = storage_path('app/public/images/' . $fileName);
+        $path = storage_path("app/public/images/{$fileName}");
         return filesize($path);
     }
 
@@ -123,7 +114,7 @@ final class ImageService
     public function getUserImages(string $userId, $shortFormat = false): array
     {
         
-        $userPath = storage_path('app/public/images/' . $userId);
+        $userPath = storage_path("app/public/images/{$userId}");
         $images = [];
         if (File::exists($userPath)) {
             $userFiles = glob($userPath . "/*");
@@ -143,7 +134,7 @@ final class ImageService
         return [];
     }
 
-    public function validateQuotaAction($positiveSize, $negativeSize, $usage, $quota): bool
+    public function validateQuotaAction(int $positiveSize, int $negativeSize, int $usage, int $quota): bool
     {
         $futureSize = $usage + $positiveSize - $negativeSize;
         return $futureSize < $quota;

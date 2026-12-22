@@ -29,7 +29,7 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-         Event::listen(
+        Event::listen(
         ImageChanged::class,
         ImageSave::class,
         );

@@ -5,7 +5,7 @@ use App\Domain\Imprint\Imprint;
 
 
 class ImprintService{
-    private $imprintRepository;
+    private ImprintRepository $imprintRepository;
 
     public function __construct(ImprintRepository $imprintRepository)
     {
@@ -29,7 +29,7 @@ class ImprintService{
     }
 
 
-    public function save($uid, $all)
+    public function save(string $uid, array $all)
     {
         if ($all['id'] < 1) {
             $all['id'] = null;
@@ -60,20 +60,20 @@ class ImprintService{
         );
     }
 
-    public function getUserPrints($uid){
+    public function getUserPrints(string $uid){
         return $this->imprintRepository->getUserPrints($uid);
     }
 
-    public function getUserPrintsWithTasks($uid): array
+    public function getUserPrintsWithTasks(string $uid): array
     {
         return $this->imprintRepository->getUserPrintsWithTasks($uid);
     }
 
-    public function delete($imprint){
+    public function delete(Imprint $imprint){
         return $this->imprintRepository->delete(uid: $imprint->getUserId(), id: $imprint->getId());
     }
 
-    public function deleteAll($uid)
+    public function deleteAll(string $uid)
     {
         return $this->imprintRepository->deleteAll($uid);
     }

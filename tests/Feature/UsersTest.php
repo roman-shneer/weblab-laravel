@@ -54,7 +54,7 @@ class UsersTest extends TestCase
         $this->userService->updateRole($this->user['id'], admin: false);
         $users = $this->userService->getAll();
         $users = array_filter($users, function ($user) {
-            return $user['id'] == $this->user['id'];
+            return $user['id'] === $this->user['id'];
         });
         sort($users);
         $this->assertEquals('Default role', $users[0]['role']);

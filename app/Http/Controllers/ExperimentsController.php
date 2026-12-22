@@ -24,7 +24,7 @@ class ExperimentsController extends Controller
         ]);
     }
 
-    public function getOne(Request $request, $id)
+    public function getOne(Request $request, string $id)
     {
         $uid = $this->uid();
         $taskModel = $this->TaskService->find($uid, $id);

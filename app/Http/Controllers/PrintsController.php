@@ -92,8 +92,7 @@ class PrintsController extends Controller
         $uid = $this->uid();
         $all = $request->all();
         if ($uid > 0) {
-            $imprint = $this->ImprintService->getUserPrint($uid, $all['id']);
-            //  $itemArray=$item->toArray();
+            $imprint = $this->ImprintService->getUserPrint($uid, $all['id']);        
             if ($imprint->getPhoto() != null) {
                 event(new ImageChanged(null, null, $imprint->getPhoto()));
             }
@@ -103,11 +102,8 @@ class PrintsController extends Controller
 
     public function getAll(Request $request)
     {
-       
         $uid = $this->uid();
-      
         $imprints = $this->ImprintService->getUserPrintsWithTasks($uid);
-       
         $imprints = array_map(function ($item) {
             if ($item['photo'] != null) {
                 $item['photo'] = asset('storage/images/' . $item['photo']);

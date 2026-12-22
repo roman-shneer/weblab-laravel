@@ -13,9 +13,12 @@ use Illuminate\Queue\SerializesModels;
 class ImageChanged
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
-    public $userId;
-    public $imageContent;
-    public $imageToDelete;
+
+    public ?string $imageContent;
+    public ?string $imageToDelete;
+
+    public ?string $fileName;
+
     /**
      * Create a new event instance.
      */
@@ -23,13 +26,13 @@ class ImageChanged
     {      
         $this->imageContent = $imageContent;
         $this->fileName =   $fileName;
-        $this->imageToDelete=$imageToDelete;
+        $this->imageToDelete = $imageToDelete;
     }
 
     /**
      * Get the channels the event should broadcast on.
      *
-     * @return array<int, \Illuminate\Broadcasting\Channel>
+     * @return array<int, Channel>
      */
     public function broadcastOn(): array
     {

@@ -5,18 +5,18 @@ namespace App\Domain\Task;
 
 class Task
 {
-    private $id;
-    private $exp_number;
-    private $title;
-    private $description;
-    private $status;
-    private $source;
-    private $user_id;
-    private $created_at;
-    private $updated_at;
-    private $prints;
+    private string $id;
+    private int $exp_number;
+    private string $title;
+    private string $description;
+    private bool $status;
+    private string $source;
+    private string $user_id;
+    private string $created_at;
+    private string $updated_at;
+    private array $prints;
 
-    public function __construct($id, $exp_number, $title, $description, $status, $source, $user_id, $created_at, $updated_at=null, $prints=[])
+    public function __construct(string $id, int $exp_number, string $title, string $description, bool $status, string $source, string $user_id, string $created_at, ?string $updated_at=null, array $prints=[])
     {
         $this->id = $id;
         $this->exp_number = $exp_number;        

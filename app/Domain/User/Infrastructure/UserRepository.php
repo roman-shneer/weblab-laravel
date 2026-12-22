@@ -17,7 +17,7 @@ class UserRepository implements UserRepositoryInterface
         return Role::where('name', $roleName)->first()->id;        
     }
 
-    public function roleCreate($uid, $roleId){
+    public function roleCreate(string $uid, string $roleId){
         RoleUser::create(attributes: [
             'user_id' => $uid,
             'role_id' => $roleId
@@ -25,7 +25,7 @@ class UserRepository implements UserRepositoryInterface
     }
     
 
-    public function roleDelete($uid, $roleId)
+    public function roleDelete(string $uid, string $roleId)
     {
         RoleUser::where('user_id', $uid)
             ->where('role_id', $roleId)

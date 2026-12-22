@@ -17,35 +17,24 @@ class AuthController extends Controller
     ) {
     }
 
-
-
     //login user
     public function loginApi(Request $request)
     {
-        // 1. Валидация данных
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
 
-        // 2. Попытка аутентификации
-        // 'remember' берется из вашего v-model="form.remember" во Vue
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            // Регенерация сессии для защиты от фиксации сессии
-            $request->session()->regenerate();
-
-            // Редирект на главную или туда, куда шел пользователь
-            //return redirect()->back()->with('status', true);
-            // Возвращаем успешный статус и данные (если нужны)
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {            
+            $request->session()->regenerate();            
             return response()->json([
                 'status' => true,
                 'message' => 'Logged in successfully',
                 'user' => Auth::user(),
-                'redirect_url' => '/' // Можно передать для JS
+                'redirect_url' => '/'
             ], 200);
 
         }
-        //return redirect()->back()->with('status', false);
         throw ValidationException::withMessages([
             'email' => [trans('auth.failed')],
             'status' => false

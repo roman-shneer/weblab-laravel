@@ -10,16 +10,16 @@ class ImageRepository implements ImageRepositoryInterface
     // Implementation of image repository methods would go here
     public function delete(string $imagePath): void
     {
-        Storage::disk('public')->delete("images/" . $imagePath);
+        Storage::disk('public')->delete("images/{$imagePath}");
     }
 
     public function save(string $imagePath, string $imageData): void
     {
-        Storage::disk('public')->put("images/" . $imagePath, $imageData);
+        Storage::disk('public')->put("images/{$imagePath}", $imageData);
     }
 
-    public function makeUserDir($uid):void
+    public function makeUserDir(string $uid):void
     {
 
-        File::makeDirectory(storage_path('app/public/images/' . $uid), 0777, true, true);}
+        File::makeDirectory(storage_path("app/public/images/{$uid}"), 0777, true, true);}
 }

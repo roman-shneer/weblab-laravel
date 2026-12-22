@@ -44,11 +44,9 @@ final class UserService
 
     
 
-    public function updateRole($uid, $admin)
+    public function updateRole(string $uid, bool $admin)
     {    
-        $roleId=$this->userRepository->getRoleIdByName('admin');
-        #$user = User::where('id', new ObjectId($uid))->first();
-       
+        $roleId=$this->userRepository->getRoleIdByName('admin');        
         if ($admin) {
             $this->userRepository->roleCreate($uid, $roleId);                      
         } else {
@@ -56,27 +54,12 @@ final class UserService
         }
     }
 
-    public function updateQuota($uid, $quota)
+    public function updateQuota(string $uid, int $quota)
     {
         return $this->userRepository->settingSave($this->quotaKey, $uid, $quota);
-        /*
-        $uQuota = $this->Setting::select()->where('user_id', $uid)->where('setting_key', $this->quotaKey)->first();
-        if ($uQuota != null) {
-            $uQuota->setting_value = $quota;
-            $uQuota->save();
-            return $uQuota;
-        }
-
-        return $this->Setting::create([
-            'setting_key' => $this->quotaKey,
-            'setting_value' => $quota,
-            'user_id' => $uid
-        ]);
-*/
-
     }
 
-    private function getUserQuota($uid): int
+    private function getUserQuota(string $uid): int
     {
         $record = $this->Setting::select('setting_value')->where('user_id', $uid)->where('setting_key', $this->quotaKey)->first();
         if ($record == null) {
@@ -87,7 +70,7 @@ final class UserService
         return (int) $uQuota['setting_value'] ?? 0;
     }
 
-    public function getCurrectUser($uid)
+    public function getCurrectUser(string $uid)
     {
         return [
             'quota' => $this->getUserQuota($uid),

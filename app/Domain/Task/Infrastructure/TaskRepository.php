@@ -9,6 +9,7 @@ use MongoDB\Builder\Type\Sort;
 use MongoDB\Builder\Query;
 use Carbon\Carbon;
 use MongoDB\BSON\ObjectId;
+use Illuminate\Database\Eloquent\Collection;
 class TaskRepository implements TaskRepositoryInterface {
 
     public function __construct()
@@ -47,7 +48,7 @@ class TaskRepository implements TaskRepositoryInterface {
     }
 
 
-    private function tasksToModels($tasks){
+    private function tasksToModels(Collection $tasks){
          $taskModels=[];
         foreach($tasks as $t){
             $taskModels[]=new Task(
@@ -246,7 +247,7 @@ class TaskRepository implements TaskRepositoryInterface {
 
     }
 
-    public function nextExpNumber($uid):int{
+    public function nextExpNumber(string $uid):int{
         $uid = $this->ObjectId($uid);
         $max_id = EloquentTask::where('user_id', $uid)->max('exp_number');
         

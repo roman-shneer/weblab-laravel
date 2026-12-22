@@ -56,7 +56,7 @@ class AdminController extends Controller
         $unregistered=array_diff($discImages, $printsImages);
         sort($unregistered);
         return json_encode([
-            'images'=>array_map(fn($image)=>asset('storage/images/'.$image), $unregistered)
+            'images'=>array_map(fn($image)=>asset("storage/images/{$image}"), $unregistered)
         ]);
     }
 
