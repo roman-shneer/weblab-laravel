@@ -18,7 +18,7 @@ class LogsClear extends Command
      *
      * @var string
      */
-    protected string $description = 'Clear logs file';
+    protected $description = 'Clear logs file';
 
     /**
      * Execute the console command.
