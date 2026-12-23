@@ -1,0 +1,47 @@
+# Dependencies
+/vendor
+/node_modules
+
+# Environment
+.env
+.env.backup
+.env.production
+.env.testing
+/auth.json
+
+# Build and assets
+/public/build
+/public/hot
+/public/storage
+/public/storage.lnk
+
+# Storage and cache
+/storage/*.key
+/storage/pail
+/bootstrap/cache/*.php
+/.phpunit.cache
+.phpunit.result.cache
+.rnd
+
+# Logs
+npm-debug.log
+yarn-error.log
+
+# IDE and editors
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+.phpactor.json
+Homestead.json
+Homestead.yaml
+
+# Local files
+run.bat
+install.bat
+docker-files/weblab.sql
+docker-files/weblab_test.sql
+docker-files/xdebug.ini
+database/resourses/db.csv
+database/resourses/sqlite.db
