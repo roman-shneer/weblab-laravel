@@ -48,7 +48,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the data model, authenticat
 1. Copy the environment template and install dependencies:
 
    ```powershell
-   if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+   cp .env.example .env
    composer install
    npm ci
    php artisan key:generate
