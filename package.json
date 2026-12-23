@@ -1,4 +1,5 @@
 {
+    "name": "weblab-laravel",
     "private": true,
     "type": "module",
     "scripts": {
