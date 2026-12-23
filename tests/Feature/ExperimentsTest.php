@@ -22,6 +22,14 @@ class ExperimentsTest extends TestCase
         $this->TaskService = new TaskService($TaskRepository);
         $this->userModel = new User;
         $user1 = User::where('email', 'test1@gmail.com')->first();
+        if ($user1 == null) {
+            $user1 = $this->userModel->create([
+                'name' => 'Test1',
+                'email' => 'test1@gmail.com',
+                'password' => bcrypt('123'),
+            ]);
+
+        }
         $this->uid = $user1->id;
 
     }

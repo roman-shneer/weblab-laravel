@@ -3,9 +3,10 @@
 namespace App\Models;
 
 use MongoDB\Laravel\Eloquent\Model;
-
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 class RoleUser extends Model
 {
+    use HasFactory;
     protected $table = 'role_user';
 
     protected $primaryKey = '_id';

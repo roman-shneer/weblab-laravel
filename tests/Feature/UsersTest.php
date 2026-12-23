@@ -8,19 +8,39 @@ use App\Domain\User\Infrastructure\UserRepository;
 use App\Domain\User\UserService;
 use App\Models\Setting;
 use App\Models\User;
+use App\Models\Role;
 use Tests\TestCase;
 
 class UsersTest extends TestCase
 {
     private UserService $userService;
-
+  
     private array $user;
+
 
     protected function setUp(): void
     {
         parent::setUp();
+       
         $this->userService = new UserService(new Setting, new ImageService(new ImageRepository), new UserRepository);
+
+        $role = Role::where('name', 'admin')->first();
+        if($role==null){
+            $roleModel=new Role;
+            $role=$roleModel->create(['name'=>'admin']);
+        }
+
+
         $this->user = User::where('email', 'test1@gmail.com')->first()->toArray();
+         if ($this->user == null) {
+            $userModel = new User;
+            $this->user = $userModel->create([
+                'name' => 'Test1',
+                'email' => 'test1@gmail.com',
+                'password' => bcrypt('123'),
+            ])->toArray();
+
+        }
     }
 
     public function test_users_get_all(): void

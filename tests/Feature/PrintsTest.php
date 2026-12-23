@@ -30,13 +30,13 @@ class PrintsTest extends TestCase
         $this->uid = $user1->id;
 
         $this->print = $this->printsService->save($this->uid, [
-            'id' => 0,
+            'id' => null,
             'title' => $this->title1,
             'description' => 'This is a test print content.',
             'date' => now(),
             'photo' => 'test_photo.jpg',
             'parents' => 'parent1,parent2',
-            'task_id' => 0,
+            'task_id' => null,
             'exp_number' => 1,
         ]);
     }

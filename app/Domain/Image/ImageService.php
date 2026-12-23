@@ -32,8 +32,11 @@ final class ImageService
         return base64_decode($imageData);
     }
 
-    public function isBase64Data(string $imageData)
+    public function isBase64Data(?string $imageData)
     {
+        if($imageData==null){
+            return false;
+        }
         $approved = ['data:image/jpeg;base64', 'data:image/jpg;base64', 'data:image/png;base64'];
         $firstPart = explode(',', $imageData)[0];
 

@@ -4,25 +4,25 @@ namespace App\Domain\Imprint;
 
 class Imprint
 {
-    private string $id;
+    private ?string $id;
 
-    private string $title;
+    private ?string $title;
 
-    private string $description;
+    private ?string $description;
 
-    private string $photo;
+    private ?string $photo;
 
-    private string $date;
+    private ?string $date;
 
-    private array $parents;
+    private ?string $parents;
 
-    private string $user_id;
+    private ?string $user_id;
 
-    private string $task_id;
+    private ?string $task_id;
 
-    private int $exp_number;
+    private ?int $exp_number;
 
-    public function __construct(string $id, string $title, string $description, string $photo, string $date, array $parents, string $user_id, ?string $task_id, int $exp_number)
+    public function __construct(?string $id, string $title, string $description, string $photo, string $date, ?string $parents, string $user_id, ?string $task_id, int $exp_number)
     {
         $this->id = $id;
         $this->title = $title;

@@ -1,10 +1,11 @@
 <?php
 
 namespace App\Domain\Task;
-
+use Illuminate\Database\Eloquent\Collection;
+use DateTimeInterface;
 class Task
 {
-    private string $id;
+    private ?string $id;
 
     private int $exp_number;
 
@@ -12,19 +13,19 @@ class Task
 
     private string $description;
 
-    private bool $status;
+    private int $status;
 
     private string $source;
 
     private string $user_id;
 
-    private string $created_at;
+    private DateTimeInterface  $created_at;
 
-    private string $updated_at;
+    private DateTimeInterface  $updated_at;
 
-    private array $prints;
+    private ?Collection $prints;
 
-    public function __construct(string $id, int $exp_number, string $title, string $description, bool $status, string $source, string $user_id, string $created_at, ?string $updated_at = null, array $prints = [])
+    public function __construct(?string $id, int $exp_number, string $title, string $description, int $status, string $source, string $user_id, DateTimeInterface  $created_at, ?DateTimeInterface  $updated_at = null, ?Collection $prints)
     {
         $this->id = $id;
         $this->exp_number = $exp_number;

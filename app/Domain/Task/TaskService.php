@@ -87,7 +87,7 @@ class TaskService
                     $uid,
                     $all['created_at'] ?? now(),
                     $all['updated_at'] ?? now(),
-                    $all['prints'] ?? []
+                    $all['prints'] ?? null
                 );
 
                 $this->taskRepository->save($task);

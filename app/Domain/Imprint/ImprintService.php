@@ -31,14 +31,11 @@ class ImprintService
 
     public function save(string $uid, array $all)
     {
-        if ($all['id'] < 1) {
-            $all['id'] = null;
-        }
         $print = new Imprint(
-            $all['id'],
-            $all['title'],
+            $all['id']??null,
+            $all['title']??null,
             $all['description'] ?? '',
-            $all['photo'],
+            $all['photo']??"",
             $all['date'],
             $all['parents'],
             $uid,
@@ -49,15 +46,15 @@ class ImprintService
         $savedPrint = $this->imprintRepository->save($print);
 
         return new Imprint(
-            $savedPrint['id'],
-            $savedPrint['title'],
+            $savedPrint['id']??null,
+            $savedPrint['title']??"",
             $savedPrint['description'] ?? '',
-            $savedPrint['photo'],
-            $savedPrint['date'],
-            $savedPrint['parents'],
-            $savedPrint['user_id'],
-            $savedPrint['task_id'],
-            $savedPrint['exp_number'],
+            $savedPrint['photo']??"",
+            $savedPrint['date']??"",
+            $savedPrint['parents']??null,
+            $savedPrint['user_id']??"",
+            $savedPrint['task_id']??"",
+            $savedPrint['exp_number']??0,
         );
     }
 
@@ -73,7 +70,12 @@ class ImprintService
 
     public function delete(Imprint $imprint)
     {
-        return $this->imprintRepository->delete(uid: $imprint->getUserId(), id: $imprint->getId());
+        $id=$imprint->getId();
+        $uid=$imprint->getUserId();
+        if($id==null || $uid==null){
+            return null;
+        }
+        return $this->imprintRepository->delete(uid: $imprint->getUserId(), id: $id);
     }
 
     public function deleteAll(string $uid)

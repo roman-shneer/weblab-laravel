@@ -126,7 +126,7 @@ class ImprintRepository implements ImprintRepositoryInterface
             $i['date'],
             $i['parents'],
             $i['user_id'],
-            $i['task_id'],
+            $i['task_id']??null,
             $i['exp_number']
         ), $items);
 
